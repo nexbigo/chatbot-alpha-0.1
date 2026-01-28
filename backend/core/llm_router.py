@@ -67,15 +67,7 @@ class LLMRouter:
     async def _handle_qwen3_software(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
         response = await self.qwen3_software.generate(messages, user_query)
-        print("-------------------------------- response --------------------------------")
-        print(response)
-        print("-------------------------------- response --------------------------------")
-        
         filtered_response = await self.qwen3_software.review(response)
-        print("-------------------------------- filtered_response --------------------------------")
-        print(filtered_response)
-        print("-------------------------------- filtered_response --------------------------------")
-
         return {
             "content": filtered_response,
             "model": "qwen3-software",
@@ -85,15 +77,7 @@ class LLMRouter:
     async def _handle_qwen3_math(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
         response = await self.qwen3_math.generate(messages, user_query)
-        print("-------------------------------- response --------------------------------")
-        print(type(response).__name__)
-        print(response)
-        print("-------------------------------- response --------------------------------")
-        
         filtered_response = await self.qwen3_math.review(response)
-        print("-------------------------------- filtered_response --------------------------------")
-        print(filtered_response)
-        print("-------------------------------- filtered_response --------------------------------")
 
         if filtered_response == "correct":
             return {
