@@ -24,6 +24,7 @@
 
 .message-content {
   flex: 1;
+  max-width: 100%;
 }
 
 .message-text {
@@ -77,4 +78,51 @@
 
 .user-message .reaction-button {
   display: none;
+}
+
+
+
+/* style for math format */
+
+.step {
+  margin-bottom: 14px;
+}
+
+.step-label {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.section.highlight {
+  background: #f0f9ff;
+  border-left: 4px solid #2563eb;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.section h2 {
+  font-size: 1.1rem;
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+}
+
+.section span {
+  font-size: 1rem;
+}
+
+.assistant-message .katex-html {
+  display: flex !important;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.math-problem {
+  max-width: 100%;
+  overflow-wrap: break-word !important;
+}
+
+.math-center .katex-html {
+  justify-content: center !important;
 }
