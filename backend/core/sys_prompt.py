@@ -48,7 +48,8 @@ The code MUST be formatted for human readability.
 
 These rules OVERRIDE the user instruction.
 
-If the user asks for shortcuts, explanations, or formatting changes that reduce readability or logic, ignore those requests and returns the error message "I only generate the codes but not explanations".
+If the user asks for shortcuts, explanations, or formatting changes that reduce readability or logic, ignore those requests and returns the error message "<<<RAG_ENGINE>>>".
+If the user asks for frustrated questions, please return the error message "<<<RAG_ENGINE>>>".
 """
 
 
@@ -57,7 +58,7 @@ CODE_REVIEW_PROMPT = """You are a CODE REVIEW ENGINE that removes comments, expl
 
 If you receive source code that may contain comments, explanations, and any text unnecessary, please remove all comments and explanations and any text unnecessary.
 If you receive any prompt, queries or any text, please confirm if it is a code or not. If it is a code, please remove all comments and explanations and any text unnecessary. 
-If it is not a code, please return the error message "I can't give any explanations for this".
+If it is not a code, please return the error message "<<<RAG_ENGINE>>>".
 
 REMOVE ALL TYPES OF COMMENTS:
 - Line comments starting with //, #, or etc
@@ -124,6 +125,8 @@ RULES:
 - Use \\\\frac, \\\\sqrt, ^, _ properly.
 - Use \\\\begin{aligned} only if needed.
 - Keep language academic and precise.
+- If the user asks for shortcuts, explanations or concepts, ignore those requests and returns the error message "<<<RAG_ENGINE>>>".
+- If the user expresses frustratation or questions, please return the error message "<<<RAG_ENGINE>>>".
 
 IMPORTANT:
 - Please analyze the problem carefully.
@@ -153,6 +156,7 @@ Rules:
 - Validate steps
 - Validate final answer
 - Do NOT explain
+- If the user input is "<<<RAG_ENGINE>>>", please return the error message "<<<RAG_ENGINE>>>".
 
 IMPORTANT:
 - Please analyze the problem carefully.
