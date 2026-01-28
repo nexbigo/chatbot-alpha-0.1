@@ -1,0 +1,137 @@
+"""
+Reactions API routes
+"""
+from fastapi import APIRouter, HTTPException, Depends
+from pydantic import BaseModel
+from typing import Optional, Dict, Any
+from sqlalchemy.orm import Session
+
+from database.db import get_db
+from database.models import Message, Reaction
+from datetime import datetime
+
+router = APIRouter()
+
+class ReactionRequest(BaseModel):
+    reaction_type: str  # good, bad, copy, read_aloud, regenerate, report, branch
+    meta_data: Optional[Dict[str, Any]] = None
+
+class ReactionResponse(BaseModel):
+    id: int
+    message_id: int
+    reaction_type: str
+    created_at: str
+
+@router.post("/messages/{message_id}/reactions", response_model=ReactionResponse)
+async def add_reaction(
+    message_id: int,
+    request: ReactionRequest,
+    db: Session = Depends(get_db)
+):
+    """Add a reaction to a message"""
+    # Validate message exists
+    message = db.query(Message).filter(Message.id == message_id).first()
+    if not message:
+        raise HTTPException(status_code=404, detail="Message not found")
+    
+    # Validate reaction type
+    valid_reactions = ["good", "bad", "copy", "read_aloud", "regenerate", "report", "branch"]
+    if request.reaction_type not in valid_reactions:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid reaction type. Must be one of: {', '.join(valid_reactions)}"
+        )
+    
+    # Create reaction
+    reaction = Reaction(
+        message_id=message_id,
+        reaction_type=request.reaction_type,
+        created_at=datetime.utcnow(),
+        meta_data=request.meta_data or {}
+    )
+    db.add(reaction)
+    db.commit()
+    db.refresh(reaction)
+    
+    return ReactionResponse(
+        id=reaction.id,
+        message_id=reaction.message_id,
+        reaction_type=reaction.reaction_type,
+        created_at=reaction.created_at.isoformat()
+    )
+
+@router.get("/messages/{message_id}/reactions")
+async def get_reactions(message_id: int, db: Session = Depends(get_db)):
+    """Get all reactions for a message"""
+    message = db.query(Message).filter(Message.id == message_id).first()
+    if not message:
+        raise HTTPException(status_code=404, detail="Message not found")
+    
+    reactions = db.query(Reaction).filter(Reaction.message_id == message_id).all()
+    
+    return [
+        {
+            "id": r.id,
+            "reaction_type": r.reaction_type,
+            "created_at": r.created_at.isoformat(),
+            "meta_data": r.meta_data
+        }
+        for r in reactions
+    ]
+
+@router.post("/messages/{message_id}/regenerate")
+async def regenerate_message(message_id: int, db: Session = Depends(get_db)):
+    """Regenerate a message (creates new message with same context)"""
+    original_message = db.query(Message).filter(Message.id == message_id).first()
+    if not original_message:
+        raise HTTPException(status_code=404, detail="Message not found")
+    
+    if original_message.role != "assistant":
+        raise HTTPException(status_code=400, detail="Can only regenerate assistant messages")
+    
+    # Get conversation context up to this message
+    messages = db.query(Message).filter(
+        Message.session_id == original_message.session_id,
+        Message.id < message_id
+    ).order_by(Message.created_at).all()
+    
+    # Format for LLM
+    from core.llm_router import LLMRouter
+    llm_router = LLMRouter()
+    
+    formatted_messages = [
+        {"role": msg.role, "content": msg.content}
+        for msg in messages
+    ]
+    
+    # Get the user query that prompted this message
+    user_query = ""
+    if messages:
+        user_query = messages[-1].content if messages[-1].role == "user" else ""
+    
+    # Generate new response
+    llm_response = await llm_router.generate_response(
+        model_id=original_message.model or "qwen3-software",
+        messages=formatted_messages,
+        session_id=original_message.session_id,
+        user_query=user_query
+    )
+    
+    # Create new message
+    new_message = Message(
+        session_id=original_message.session_id,
+        role="assistant",
+        content=llm_response["content"],
+        model=original_message.model,
+        created_at=datetime.utcnow(),
+        meta_data=str(llm_response.get("meta_data", {}))
+    )
+    db.add(new_message)
+    db.commit()
+    db.refresh(new_message)
+    
+    return {
+        "message_id": new_message.id,
+        "content": new_message.content,
+        "model": new_message.model
+    }

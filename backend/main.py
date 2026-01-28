@@ -1,0 +1,60 @@
+"""
+Main FastAPI application for AI Chatbot
+"""
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from typing import List, Optional, Dict, Any
+import uvicorn
+from datetime import datetime
+
+from api.routes import chat, sessions, reactions
+from core.memory import MemoryOrchestrator
+from core.llm_router import LLMRouter
+from core.rag import RAGEngine
+from database.models import init_db
+
+app = FastAPI(title="AI Chatbot API", version="0.1.0")
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Initialize database
+init_db()
+
+# Initialize core components
+memory_orchestrator = MemoryOrchestrator()
+llm_router = LLMRouter()
+rag_engine = RAGEngine()
+
+# Include routers
+app.include_router(chat.router, prefix="/api/chat", tags=["chat"])
+app.include_router(sessions.router, prefix="/api/sessions", tags=["sessions"])
+app.include_router(reactions.router, prefix="/api/reactions", tags=["reactions"])
+
+@app.get("/")
+async def root():
+    return {"message": "AI Chatbot API", "version": "0.1.0"}
+
+@app.get("/api/models")
+async def get_models():
+    """Get available LLM models"""
+    return {
+        "models": [
+            {"id": "qwen3-software", "name": "Qwen3 Software", "type": "local"},
+            {"id": "qwen3-math", "name": "Qwen3 Math", "type": "local"},
+            {"id": "qwen3-rag", "name": "Qwen3 with RAG", "type": "rag"},
+            {"id": "openai-gpt4", "name": "GPT-4", "type": "api"},
+            {"id": "openai-gpt3.5", "name": "GPT-3.5", "type": "api"},
+        ]
+    }
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)
