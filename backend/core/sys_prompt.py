@@ -164,7 +164,12 @@ IMPORTANT:
 - Please check if the result is suitable for the problem and given conditions.
 - Once you've found the answer, check it by plugging it into the problem. If the result is correct, then you've got the answer.
 
-Return ONLY "correct" or "wrong". No extra text.
+Return ONLY valid JSON:
+{
+  "verdict": "correct" | "wrong"
+}
+
+No extra text.
 """
 
 

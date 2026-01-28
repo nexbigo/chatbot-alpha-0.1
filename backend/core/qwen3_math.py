@@ -29,7 +29,7 @@ class Qwen3MathModel(Qwen3BaseModel):
         except Exception as e:
             print("Error:", str(e))
             return "I apologize, but I encountered an error: " + str(e)
-          
+
     async def review(self, response: str) -> str:
         try:
             reviewPrompt = f"Final answer to review: {response}"
