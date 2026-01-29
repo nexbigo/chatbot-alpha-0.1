@@ -23,22 +23,22 @@ class Qwen3MathModel(Qwen3BaseModel):
                 system_prompt=MATH_GENERATION_PROMPT,
                 user_prompt=user_query,
                 model=self.model_path,
-                temperature=0.7
+                temperature=0.3
             )
             return result
         except Exception as e:
             print("Error:", str(e))
             return "I apologize, but I encountered an error: " + str(e)
 
-    async def review(self, response: str) -> str:
+    async def review(self, user_query: str, response: str) -> str:
         try:
-            reviewPrompt = f"Final answer to review: {response}"
+            reviewPrompt = f"This is a problem {user_query}. Final answer is {response}. Please review this if the answer is correct for the problem."
             result = await super().call_qwen_api(
                 api_url=self.api_check_url,
                 system_prompt=MATH_REVIEW_PROMPT,
                 user_prompt=reviewPrompt,
                 model=self.model_path,
-                temperature=0.7
+                temperature=0.1
             )
             return result
         except Exception as e:
