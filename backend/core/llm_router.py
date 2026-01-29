@@ -84,7 +84,7 @@ class LLMRouter:
         while (check_result != "correct") :
             response = await self.qwen3_math.generate(messages, user_query)
             print("----------"+ response + "-----------")
-            filtered_response = await self.qwen3_math.review(response)
+            filtered_response = await self.qwen3_math.review(user_query, response)
             parsed_check_result = json.loads(filtered_response)
             check_result = parsed_check_result["verdict"].casefold()
             print("----------"+ check_result + "-----------")
