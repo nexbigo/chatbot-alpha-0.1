@@ -76,38 +76,35 @@ class LLMRouter:
     
     async def _handle_qwen3_math(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
-        response = await self.qwen3_math.generate(messages, user_query)
-        filtered_response = await self.qwen3_math.review(response)
-        parsed_check_result = json.loads(filtered_response)
-        check_result = parsed_check_result.verdict.casefold()
         
-        print("----------"+ filtered_response + "-----------")
-        
-        MAX_RETRY = 3
-        count_retries = 1
-        
+        MAX_RETRY = 5
+        count_retries = 0
+        check_result = "none"
+
         while (check_result != "correct") :
             response = await self.qwen3_math.generate(messages, user_query)
+            print("----------"+ response + "-----------")
             filtered_response = await self.qwen3_math.review(response)
             parsed_check_result = json.loads(filtered_response)
-            check_result = parsed_check_result.verdict.casefold()
+            check_result = parsed_check_result["verdict"].casefold()
+            print("----------"+ check_result + "-----------")
             
             count_retries += 1
             if count_retries == MAX_RETRY:
                 break
 
-        if check_result == "correct":
-            return {
-                "content": response,
-                "model": "qwen3-math",
-                "source": "local"
-            }
-        else:
-            return {
-                "content": "Sorry, we can't solve this problem!!!",
-                "model": "qwen3-math",
-                "source": "local"
-            }
+            if check_result == "correct":
+                return {
+                    "content": response,
+                    "model": "qwen3-math",
+                    "source": "local"
+                }
+
+        return {
+            "content": "Sorry, we can't solve this problem!!!",
+            "model": "qwen3-math",
+            "source": "local"
+        }
 
     async def _handle_qwen3_rag(self, messages: List[Dict], user_query: str, session_id: str) -> Dict[str, Any]:
         """Handle Qwen3 with RAG"""
