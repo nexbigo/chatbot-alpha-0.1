@@ -8,6 +8,12 @@ from core.qwen3_math import Qwen3MathModel
 import os
 import json
 
+try:
+    from rag import RAGEngine
+except ImportError:
+    from core.rag import RAGEngine
+
+
 class LLMRouter:
     """
     Routes chat requests to appropriate LLM handler
@@ -102,20 +108,23 @@ class LLMRouter:
         }
 
     async def _handle_qwen3_rag(self, messages: List[Dict], user_query: str, session_id: str) -> Dict[str, Any]:
-        """Handle Qwen3 with RAG"""
-        # First, retrieve relevant context from RAG
-        rag_context = await self.rag_engine.retrieve(user_query, top_k=3)
+        """Handle Qwen3 with RAG using your PDF Ask & Answer backend (/ask API)."""
+        # Retrieve relevant chunks from your PDF server (same Qdrant + embeddings as your app)
+        rag_context = await self.rag_engine.retrieve(user_query, top_k=5)
         
-        # Enhance messages with RAG context
+        # Enhance messages with RAG context for the LLM
         enhanced_messages = messages.copy()
         if rag_context:
-            context_text = "\n\nRelevant context:\n" + "\n".join([ctx["content"] for ctx in rag_context])
-            enhanced_messages.append({
-                "role": "system",
-                "content": context_text
-            })
+            context_text = "\n\nRelevant context from your documents:\n" + "\n".join(
+                [ctx.get("content", "") for ctx in rag_context if ctx.get("content")]
+            )
+            if context_text.strip():
+                enhanced_messages.append({
+                    "role": "system",
+                    "content": context_text
+                })
         
-        # Generate with Qwen3 local
+        # Generate answer with Qwen3 using the retrieved context
         response = await self.qwen3_software.generate(enhanced_messages, user_query)
         
         return {
