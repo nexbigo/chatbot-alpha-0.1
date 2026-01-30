@@ -16,6 +16,58 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         self.api_url = os.getenv("QWEN3_SOFTWARE_API_URL", "http://localhost:1234/v1/chat/completions")
         self.api_check_url = os.getenv("QWEN3_SOFTWARE_API_CHECK_URL", "http://localhost:1234/v1/chat/completions")
         
+    async def handle_query(self, messages: List[Dict[str, str]], user_query: str) -> str:
+        response = await self.generate(messages, user_query)
+        print("-------------------------Response---------------------------")
+        print(response)
+
+        if response == "<<<RAG_ENGINE>>>":
+            # call rag engine to generate response
+            # rag_response = await self.rag_engine.generate(user_query)
+            return {
+                "content": "<<<RAG_ENGINE>>>",
+                "model": "qwen3-software",
+                "source": "local"
+            }
+
+        filtered_response = await self.review(user_query, response)
+        print("-------------------------Filtered Response---------------------------")
+        print(filtered_response)
+
+        if filtered_response == "<<<RAG_ENGINE>>>":
+            # we should add retry the generation later
+            # user originally asked for concepts, explanations, or any other non-code related questions
+            return {
+                "content": "<<<LLM_A_GENERATION_ERROR>>>",
+                "model": "qwen3-software",
+                "source": "local"
+            }
+
+        if filtered_response == "<<<UNEXPECTED_RESPONSE>>>":
+            # we should add retry the generation later
+            # user originally asked for code generation or code updates but the generated response is not a code else than "<<<RAG_ENGINE>>>"
+            return {
+                "content": "<<<UNEXPECTED_RESPONSE>>>",
+                "model": "qwen3-software",
+                "source": "local"
+            }
+
+        if filtered_response == "<<<UNEXPECTED_RAG_ENGINE>>>":
+            # we should add retry the generation later
+            # user originally asked for code generation or code updates but the generated response is "<<<RAG_ENGINE>>>"
+            return {
+                "content": "<<<UNEXPECTED_RAG_ENGINE>>>",
+                "model": "qwen3-software",
+                "source": "local"
+            }
+
+        return {
+            "content": filtered_response,
+            "model": "qwen3-software",
+            "source": "local"
+        }
+
+
     async def generate(self, messages: List[Dict[str, str]], user_query: str) -> str:
 
         if not self.model or not self.tokenizer:
@@ -77,9 +129,13 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         #     print(f"Error generating response: {e}")
         #     return f"I apologize, but I encountered an error: {str(e)}"
           
-    async def review(self, response: str) -> str:
+    async def review(self, user_query: str, response: str) -> str:
         try:
-            reviewPrompt = f"Source code to review: {response}"
+            reviewPrompt = f"""Original user query(question): {user_query}
+                            Generated code or output to review: {response}"""
+
+            print("-------------------------Review Prompt---------------------------")
+            print(reviewPrompt)
             result = await super().call_qwen_api(
                 api_url=self.api_check_url,
                 system_prompt=CODE_REVIEW_PROMPT,

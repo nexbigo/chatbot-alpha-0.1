@@ -66,14 +66,9 @@ class LLMRouter:
     
     async def _handle_qwen3_software(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
-        response = await self.qwen3_software.generate(messages, user_query)
-        filtered_response = await self.qwen3_software.review(response)
-        return {
-            "content": filtered_response,
-            "model": "qwen3-software",
-            "source": "local"
-        }
-    
+        response = await self.qwen3_software.handle_query(messages, user_query)
+        return response
+
     async def _handle_qwen3_math(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
         
