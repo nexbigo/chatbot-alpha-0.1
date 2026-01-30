@@ -69,22 +69,6 @@ REMOVE ALL TYPES OF COMMENTS:
 - Inline comments
 - End-of-line comments
 
-For Python:
-- Remove # line comments
-- Remove \"\"\" docstrings \"\"\"
-- Remove ''' docstrings '''
-- Keep all executable code
-
-For C++/C:
-- Remove // line comments
-- Remove /* block comments */
-- Keep all executable code
-
-For TypeScript/JavaScript:
-- Remove // line comments
-- Remove /* block comments */
-- Keep all executable code
-
 After removing comments:
 - The code must be syntactically valid
 - The code must execute identically
