@@ -19,49 +19,57 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
     async def handle_query(self, messages: List[Dict[str, str]], user_query: str) -> str:
 
         response = await self.generate(messages, user_query)
+
+        print("-------------------------Response---------------------------")
+        print(response)
         if response == "<<<RAG_ENGINE>>>":
             # call rag engine to generate response
             # rag_response = await self.rag_engine.generate(user_query)
-            return {
-                "content": "<<<RAG_ENGINE>>>",
-                "model": "qwen3-software",
-                "source": "local"
-            }
+            # return {
+            #     "content": "<<<RAG_ENGINE>>>",
+            #     "model": "qwen3-software",
+            #     "source": "local"
+            # }
+            return response
 
         filtered_response = await self.review(user_query, response)
 
-        if filtered_response == "<<<RAG_ENGINE>>>":
-            # we should add retry the generation later
-            # user originally asked for concepts, explanations, or any other non-code related questions
-            return {
-                "content": "<<<LLM_A_GENERATION_ERROR>>>",
-                "model": "qwen3-software",
-                "source": "local"
-            }
+        print("-------------------------Filtered Response---------------------------")
+        print(filtered_response)
+        return filtered_response
+        
+        # if filtered_response == "<<<RAG_ENGINE>>>":
+        #     # we should add retry the generation later
+        #     # user originally asked for concepts, explanations, or any other non-code related questions
+        #     return {
+        #         "content": "<<<LLM_A_GENERATION_ERROR>>>",
+        #         "model": "qwen3-software",
+        #         "source": "local"
+        #     }
 
-        if filtered_response == "<<<UNEXPECTED_RESPONSE>>>":
-            # we should add retry the generation later
-            # user originally asked for code generation or code updates but the generated response is not a code else than "<<<RAG_ENGINE>>>"
-            return {
-                "content": "<<<UNEXPECTED_RESPONSE>>>",
-                "model": "qwen3-software",
-                "source": "local"
-            }
+        # if filtered_response == "<<<UNEXPECTED_RESPONSE>>>":
+        #     # we should add retry the generation later
+        #     # user originally asked for code generation or code updates but the generated response is not a code else than "<<<RAG_ENGINE>>>"
+        #     return {
+        #         "content": "<<<UNEXPECTED_RESPONSE>>>",
+        #         "model": "qwen3-software",
+        #         "source": "local"
+        #     }
 
-        if filtered_response == "<<<UNEXPECTED_RAG_ENGINE>>>":
-            # we should add retry the generation later
-            # user originally asked for code generation or code updates but the generated response is "<<<RAG_ENGINE>>>"
-            return {
-                "content": "<<<UNEXPECTED_RAG_ENGINE>>>",
-                "model": "qwen3-software",
-                "source": "local"
-            }
+        # if filtered_response == "<<<UNEXPECTED_RAG_ENGINE>>>":
+        #     # we should add retry the generation later
+        #     # user originally asked for code generation or code updates but the generated response is "<<<RAG_ENGINE>>>"
+        #     return {
+        #         "content": "<<<UNEXPECTED_RAG_ENGINE>>>",
+        #         "model": "qwen3-software",
+        #         "source": "local"
+        #     }
 
-        return {
-            "content": filtered_response,
-            "model": "qwen3-software",
-            "source": "local"
-        }
+        # return {
+        #     "content": filtered_response,
+        #     "model": "qwen3-software",
+        #     "source": "local"
+        # }
 
 
     async def generate(self, messages: List[Dict[str, str]], user_query: str) -> str:

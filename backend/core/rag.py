@@ -17,7 +17,7 @@ except ImportError:
 
 # Base URL of your PDF Ask & Answer server (same app that has /ask, /search, Qdrant)
 # Use a browser-safe port (e.g. 8080); 6000 is blocked by Chrome (ERR_UNSAFE_PORT).
-PDF_RAG_API_URL_ENV = os.getenv("PDF_RAG_API_URL", os.getenv("ASK_ANSWER_API_URL", "http://127.0.0.1:8080")).strip()
+PDF_RAG_API_URL_ENV = os.getenv("PDF_RAG_API_URL", os.getenv("ASK_ANSWER_API_URL", "http://192.168.121.23:8080")).strip()
 
 
 class RAGEngine:

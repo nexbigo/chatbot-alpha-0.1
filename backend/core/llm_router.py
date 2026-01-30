@@ -54,7 +54,7 @@ class LLMRouter:
                 return await self._handle_qwen3_math(messages, user_query)
 
             elif model_id == "qwen3-rag":
-                return await self._handle_qwen3_rag(messages, user_query, session_id)
+                return await self._handle_qwen3_rag(messages, user_query)
             
             elif model_id.startswith("openai-"):
                 return await self._handle_openai(model_id, messages, user_query)
@@ -73,8 +73,36 @@ class LLMRouter:
     async def _handle_qwen3_software(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
         response = await self.qwen3_software.handle_query(messages, user_query)
-        return response
 
+        if response == "<<<RAG_ENGINE>>>":
+            # we should add retry the generation later
+            # user originally asked for concepts, explanations, or any other non-code related questions
+            rag_response = await self._handle_qwen3_rag(messages, user_query)
+            return rag_resposne
+        
+        if response == "<<<UNEXPECTED_RESPONSE>>>":
+            # we should add retry the generation later
+            # user originally asked for code generation or code updates but the generated response is not a code else than "<<<RAG_ENGINE>>>"
+            return {
+                "content": "<<<UNEXPECTED_RESPONSE>>>",
+                "model": "qwen3-software",
+                "source": "local"
+            }
+
+        if response == "<<<UNEXPECTED_RAG_ENGINE>>>":
+            # we should add retry the generation later
+            # user originally asked for code generation or code updates but the generated response is "<<<RAG_ENGINE>>>"
+            return {
+                "content": "<<<UNEXPECTED_RAG_ENGINE>>>",
+                "model": "qwen3-software",
+                "source": "local"
+            }
+
+        return {
+            "content": response,
+            "model": "qwen3-software",
+            "source": "local"
+        }
     async def _handle_qwen3_math(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
         
@@ -107,7 +135,7 @@ class LLMRouter:
             "source": "local"
         }
 
-    async def _handle_qwen3_rag(self, messages: List[Dict], user_query: str, session_id: str) -> Dict[str, Any]:
+    async def _handle_qwen3_rag(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 with RAG using your PDF Ask & Answer backend (/ask API)."""
         # Retrieve relevant chunks from your PDF server (same Qdrant + embeddings as your app)
         rag_context = await self.rag_engine.retrieve(user_query, top_k=5)
@@ -127,10 +155,13 @@ class LLMRouter:
         # Generate answer with Qwen3 using the retrieved context
         response = await self.qwen3_software.generate(enhanced_messages, user_query)
         
+        print("-------------------------RAG Context---------------------------")
+        print(rag_context)
+
         return {
             "content": response,
             "model": "qwen3-rag",
-            "source": "rag+local",
+            "source": "local",
             "rag_context": rag_context
         }
     
