@@ -17,10 +17,8 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         self.api_check_url = os.getenv("QWEN3_SOFTWARE_API_CHECK_URL", "http://localhost:1234/v1/chat/completions")
         
     async def handle_query(self, messages: List[Dict[str, str]], user_query: str) -> str:
-        response = await self.generate(messages, user_query)
-        print("-------------------------Response---------------------------")
-        print(response)
 
+        response = await self.generate(messages, user_query)
         if response == "<<<RAG_ENGINE>>>":
             # call rag engine to generate response
             # rag_response = await self.rag_engine.generate(user_query)
@@ -31,8 +29,6 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
             }
 
         filtered_response = await self.review(user_query, response)
-        print("-------------------------Filtered Response---------------------------")
-        print(filtered_response)
 
         if filtered_response == "<<<RAG_ENGINE>>>":
             # we should add retry the generation later
