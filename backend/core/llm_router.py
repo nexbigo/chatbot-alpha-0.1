@@ -115,19 +115,17 @@ class LLMRouter:
             print("----------"+ response + "-----------")
             filtered_response = await self.qwen3_math.review(user_query, response)
             parsed_check_result = json.loads(filtered_response)
-            check_result = parsed_check_result["verdict"].casefold()
             print("----------"+ check_result + "-----------")
             
             count_retries += 1
             if count_retries == MAX_RETRY:
                 break
 
-            if check_result == "correct":
-                return {
-                    "content": response,
-                    "model": "qwen3-math",
-                    "source": "local"
-                }
+            return {
+                "content": filtered_response,
+                "model": "qwen3-math",
+                "source": "local"
+            }
 
         return {
             "content": "Sorry, we can't solve this problem!!!",
