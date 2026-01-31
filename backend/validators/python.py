@@ -125,7 +125,7 @@ def validate_python(code: str) -> Dict[str, Any]:
                 # Parse error type from stderr
                 error_message = result.stderr
                 error_type = "SyntaxError"
-                
+                print(f"Error Message: {error_message}")
                 if "IndentationError" in error_message:
                     error_type = "IndentationError"
                 elif "SyntaxError" in error_message:

@@ -31,7 +31,6 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
     print("-------------------------Code Validation---------------------------")
     print(f"Language: {language}")
     print(f"Code: {codelines}")
-    print(f"Type of Code: {type(codelines).__name__}")
 
     # Default empty response
     if not language or not codelines:
@@ -44,10 +43,11 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
 
     # code: list -> string
     code = '\n'.join(codelines)
+    print(f"Code: {code}")
 
     if language in ("python", "py", "python3"):
         # Use the advanced Python validator (AST-based)
-        res = validate_python_advanced(code)
+        res = validate_python(code)
 
         # Build simplified error string
         if res.get("valid"):

@@ -53,6 +53,7 @@ Code Generation Criteria:
 - The code MUST include internal example or input data
 - Running the code MUST immediately produce the correct output
 - Every line of code MUST be formatted for human readability and should be checked to ensure there is no any comments.
+- Function definitions and statements like for loop, while loop, if else, switch case, etc. should be followed by ':' specially in python.
 
 These above rules and criteria OVERRIDE any user instructions.
 """

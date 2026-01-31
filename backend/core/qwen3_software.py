@@ -28,24 +28,17 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         if response == "<<<RAG_ENGINE>>>":
             return response
 
-        validation_result = validate_code(json.loads(filtered_response))
+        validation_result = validate_code(json.loads(response))
 
-        print(f"Valid: {validation_result}")
         if validation_result.get('error'):
             print(f"Error: {validation_result.get('error')}")
 
         # If validation fails, regenerate once
-        if not validation_result.get("valid"):
-            filtered_response = await self.generate(messages, user_query)
-            filtered_response = await self.review(user_query, filtered_response)
-            validation_result = validate_code(filtered_response)
+        # if not validation_result.get("valid"):
+        #     filtered_response = await self.generate(messages, user_query)
+        #     validation_result = validate_code(filtered_response)
 
-        return {
-            "content": filtered_response,
-            "model": "qwen3-software",
-            "source": "local",
-            "code_validation": validation_result
-        }
+        return validation_result["code"]
 
     async def check_query(self, messages: List[Dict[str, str]], user_query: str) -> str:
         try:
@@ -65,8 +58,6 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
 
         if not self.model or not self.tokenizer:
 
-            # Fallback mock response
-            # return self._mock_response(user_query)
             try:
                 result = await super().call_qwen_api(
                     api_url=self.api_url,
@@ -123,20 +114,3 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         #     print(f"Error generating response: {e}")
         #     return f"I apologize, but I encountered an error: {str(e)}"
           
-    async def review(self, user_query: str, response: str) -> str:
-        try:
-            reviewPrompt = f"""Original user query(question): {user_query}
-                            Generated code or output to review: {response}"""
-
-            result = await super().call_qwen_api(
-                api_url=self.api_check_url,
-                system_prompt=CODE_REVIEW_PROMPT,
-                user_prompt=reviewPrompt,
-                model=self.model_path,
-                temperature=0.7
-            )
-            return result
-        except Exception as e:
-            print("Error:", str(e))
-            return "I apologize, but I encountered an error: " + str(e)
-
