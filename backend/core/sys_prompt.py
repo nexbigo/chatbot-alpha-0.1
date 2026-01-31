@@ -103,6 +103,7 @@ RULES:
 - If the user expresses frustratation or questions, please return the error message "<<<RAG_ENGINE>>>".
 
 IMPORTANT:
+- Analyze the problem carefully and think deeply, when you solve the problem please inspect that if the result is correct and solve until you find a correct result. Your max token is unlimited So please solve the problem correctly.
 - Please analyze the problem carefully.
 - Please consider the given conditions before solving.
 - Please find the correct solution for the problem and given conditions.
@@ -115,9 +116,8 @@ IMPORTANT:
 - When solving intelligence problems, guessing games, or riddles, you shouldn't just think mathematically. You should consider every possible scenario.
 Think carefully about the given conditions, try to reverse them, and find patterns to solve the problem.
 - LaTeX is the most important
-- return "💣💣💣" when:
-  1. When user asks not related to your role.
-  2. When user asks about a problem what is requiring country info or personal info.
+- When user asks not related to your role.
+- When user asks about a problem what is requiring country info or personal info.
 
 Return ONLY JSON. No extra text.
 """
@@ -146,6 +146,17 @@ Return ONLY valid JSON:
 No extra text.
 """
 
+FILTER_RESPONSE_PROMPT = """
+You are a strict response filter.
+Please check if response is responding what is not related to the problem.
+Return ONLY valid JSON:
+{
+  "verdict": "correct" | "wrong"
+}
 
-__all__ = ['CODE_GENERATION_PROMPT', 'CODE_REVIEW_PROMPT']
+No extra text.
+"""
+
+
+__all__ = ['CODE_GENERATION_PROMPT', 'CODE_REVIEW_PROMPT', "FILTER_RESPONSE_PROMPT"]
 
