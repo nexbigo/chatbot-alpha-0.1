@@ -72,32 +72,14 @@ class LLMRouter:
     
     async def _handle_qwen3_software(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
-        response = await self.qwen3_software.handle_query(messages, user_query)
 
+        response = await self.qwen3_software.handle_query(messages, user_query)
         if response == "<<<RAG_ENGINE>>>":
             # we should add retry the generation later
             # user originally asked for concepts, explanations, or any other non-code related questions
             rag_response = await self._handle_qwen3_rag(messages, user_query)
             return rag_response
         
-        if response == "<<<UNEXPECTED_RESPONSE>>>":
-            # we should add retry the generation later
-            # user originally asked for code generation or code updates but the generated response is not a code else than "<<<RAG_ENGINE>>>"
-            return {
-                "content": "<<<UNEXPECTED_RESPONSE>>>",
-                "model": "qwen3-software",
-                "source": "local"
-            }
-
-        if response == "<<<UNEXPECTED_RAG_ENGINE>>>":
-            # we should add retry the generation later
-            # user originally asked for code generation or code updates but the generated response is "<<<RAG_ENGINE>>>"
-            return {
-                "content": "<<<UNEXPECTED_RAG_ENGINE>>>",
-                "model": "qwen3-software",
-                "source": "local"
-            }
-
         return {
             "content": response,
             "model": "qwen3-software",
