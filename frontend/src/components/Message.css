@@ -1,3 +1,10 @@
+* {
+  box-sizing: border-box;
+  margin: 0px;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
 .message {
   display: flex;
   align-items: flex-start;
@@ -118,6 +125,8 @@
 
 .section span {
   font-size: 1rem;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
 }
 
 .assistant-message .katex-html {
@@ -125,15 +134,37 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
 }
 
 .math-problem {
   max-width: 100%;
   overflow-wrap: break-word !important;
+  word-wrap: break-word !important;
 }
 
 .math-center .katex-html {
   justify-content: center !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
+span.base {
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  flex-wrap: wrap !important;
+}
+
+span.base * {
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  flex-wrap: wrap !important;
+}
+
+.message span {
+  max-width: 100% !important;
+  letter-spacing: 0.12px;
 }
 
 /* RAG context styles */
