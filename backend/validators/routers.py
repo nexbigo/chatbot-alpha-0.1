@@ -23,17 +23,27 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
         - validator: str or None
         - result: dict (validator-specific result)
     """
+    print("-------------------------Validating code---------------------------")
+
     language = payload.get("language", "").lower() if payload else ""
-    code = payload.get("code", "") if payload else ""
+    codelines = payload.get("code", "") if payload else ""
+
+    print("-------------------------Code Validation---------------------------")
+    print(f"Language: {language}")
+    print(f"Code: {codelines}")
+    print(f"Type of Code: {type(codelines).__name__}")
 
     # Default empty response
-    if not language or not code:
+    if not language or not codelines:
         return {
             "language": language,
-            "code": code,
+            "code": codelines,
             "valid": False,
             "error": "Missing language or code in payload"
         }
+
+    # code: list -> string
+    code = '\n'.join(codelines)
 
     if language in ("python", "py", "python3"):
         # Use the advanced Python validator (AST-based)

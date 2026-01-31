@@ -89,7 +89,7 @@ async def chat(request: ChatRequest, db: Session = Depends(get_db)):
             session_id=session.id,
             role="assistant",
             content=llm_response["content"],
-            model=request.model_id,
+            model=llm_response["model"],
             created_at=datetime.utcnow(),
             meta_data=str(llm_response.get("meta_data", {}))
         )
@@ -103,7 +103,7 @@ async def chat(request: ChatRequest, db: Session = Depends(get_db)):
             session.id,
             "assistant",
             llm_response["content"],
-            meta_data={"model": request.model_id, "message_id": assistant_message.id}
+            meta_data={"model": llm_response["model"], "message_id": assistant_message.id}
         )
         
         # Update session timestamp
@@ -114,7 +114,7 @@ async def chat(request: ChatRequest, db: Session = Depends(get_db)):
             response=llm_response["content"],
             session_id=session.id,
             message_id=assistant_message.id,
-            model=request.model_id,
+            model=llm_response["model"],
             meta_data=llm_response
         )
     

@@ -20,9 +20,7 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
     async def handle_query(self, messages: List[Dict[str, str]], user_query: str) -> str:
 
         response = await self.generate(messages, user_query)
-
-        print("-------------------------Response---------------------------")
-        print(response)
+        print(f"Response: {response}")
         if response == "<<<RAG_ENGINE>>>":
             # call rag engine to generate response
             # rag_response = await self.rag_engine.generate(user_query)
@@ -34,9 +32,6 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
             return response
 
         filtered_response = await self.review(user_query, response)
-
-        print("-------------------------Filtered Response---------------------------")
-        print(filtered_response)
         # return filtered_response
         
         # if filtered_response == "<<<RAG_ENGINE>>>":
@@ -73,21 +68,18 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         # }
 
         # Validate generated code
-        
-        # testcode = {"language": "python", "code": "print('Hello, World!')"}
-        testcode = {"language": "javascript", "code": "console.log('Hello, World!');"}
-        validation_result = validate_code(testcode)
-        print("\n--- Code Validation Result ---")
+
+        validation_result = validate_code(json.loads(filtered_response))
+
         print(f"Valid: {validation_result}")
         if validation_result.get('error'):
             print(f"Error: {validation_result.get('error')}")
-        print("----------------------------------------\n")
 
         # If validation fails, regenerate once
         if not validation_result.get("valid"):
             filtered_response = await self.generate(messages, user_query)
             filtered_response = await self.review(user_query, filtered_response)
-            validation_result = validate_code({"language": "python", "code": filtered_response})
+            validation_result = validate_code(filtered_response)
 
         return {
             "content": filtered_response,
@@ -162,8 +154,6 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
             reviewPrompt = f"""Original user query(question): {user_query}
                             Generated code or output to review: {response}"""
 
-            print("-------------------------Review Prompt---------------------------")
-            print(reviewPrompt)
             result = await super().call_qwen_api(
                 api_url=self.api_check_url,
                 system_prompt=CODE_REVIEW_PROMPT,

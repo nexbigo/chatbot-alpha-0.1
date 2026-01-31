@@ -122,7 +122,7 @@ async def regenerate_message(message_id: int, db: Session = Depends(get_db)):
         session_id=original_message.session_id,
         role="assistant",
         content=llm_response["content"],
-        model=original_message.model,
+        model=llm_response["model"],
         created_at=datetime.utcnow(),
         meta_data=str(llm_response.get("meta_data", {}))
     )

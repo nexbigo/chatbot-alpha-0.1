@@ -47,37 +47,46 @@
   margin-top: 4px;
 }
 
+.message-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
 .message-time {
   font-size: 11px;
   color: rgba(255, 255, 255, 0.7);
-  margin-top: 4px;
 }
 
 .assistant-message .message-time {
   color: #999;
 }
 
-.message-actions {
-  position: relative;
+.reaction-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.reaction-button {
+.reaction-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
-  font-size: 18px;
+  padding: 6px;
   cursor: pointer;
-  padding: 4px 8px;
   color: #999;
-  border-radius: 4px;
-  transition: background-color 0.2s;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: color 0.2s, background-color 0.2s;
 }
 
-.reaction-button:hover {
+.reaction-icon-btn:hover {
+  color: #333;
   background-color: #f0f0f0;
-}
-
-.user-message .reaction-button {
-  display: none;
 }
 
 
@@ -125,4 +134,66 @@
 
 .math-center .katex-html {
   justify-content: center !important;
+}
+
+/* RAG context styles */
+.rag-chunk {
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  border-left: 4px solid #3b82f6;
+}
+
+.rag-chunk:last-child {
+  margin-bottom: 0;
+}
+
+.rag-chunk-content {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #334155;
+  margin-bottom: 10px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.rag-chunk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.rag-meta-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  background: #f1f5f9;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.rag-meta-item.rag-score {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.rag-meta-item.rag-filename {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.rag-meta-item.rag-chunk-id {
+  background: #f3e8ff;
+  color: #7c3aed;
 }

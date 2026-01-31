@@ -78,7 +78,7 @@ class LLMRouter:
             # we should add retry the generation later
             # user originally asked for concepts, explanations, or any other non-code related questions
             rag_response = await self._handle_qwen3_rag(messages, user_query)
-            return rag_resposne
+            return rag_response
         
         if response == "<<<UNEXPECTED_RESPONSE>>>":
             # we should add retry the generation later
@@ -117,6 +117,7 @@ class LLMRouter:
     async def _handle_qwen3_rag(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 with RAG using your PDF Ask & Answer backend (/ask API)."""
         # Retrieve relevant chunks from your PDF server (same Qdrant + embeddings as your app)
+        
         rag_context = await self.rag_engine.retrieve(user_query, top_k=5)
         
         # Enhance messages with RAG context for the LLM
@@ -132,16 +133,14 @@ class LLMRouter:
                 })
         
         # Generate answer with Qwen3 using the retrieved context
-        response = await self.qwen3_software.generate(enhanced_messages, user_query)
+        # response = await self.qwen3_software.generate(enhanced_messages, user_query)
         
-        print("-------------------------RAG Context---------------------------")
-        print(rag_context)
+        rag_json_str = json.dumps(rag_context, ensure_ascii=False)
 
         return {
-            "content": response,
+            "content": rag_json_str,
             "model": "qwen3-rag",
             "source": "local",
-            "rag_context": rag_context
         }
     
     async def _handle_openai(self, model_id: str, messages: List[Dict], user_query: str) -> Dict[str, Any]:
