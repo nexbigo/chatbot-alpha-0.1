@@ -89,6 +89,11 @@ class LLMRouter:
         """Handle Qwen3 software model"""
 
         response = await self.qwen3_math.solve(messages, user_query)
+        if response == "<<<RAG_ENGINE>>>":
+            # we should add retry the generation later
+            # user originally asked for concepts, explanations, or any other non-code related questions
+            rag_response = await self._handle_qwen3_rag(messages, user_query)
+            return rag_response
 
         return {
             "content": response,
