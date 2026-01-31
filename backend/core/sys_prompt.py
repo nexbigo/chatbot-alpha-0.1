@@ -106,6 +106,7 @@ RULES:
 - Each array item must be a standalone equation.
 - Use \\\\frac, \\\\sqrt, ^, _ properly.
 - Use \\\\begin{aligned} only if needed.
+- Use \\\\text{text} for texts
 - Keep language academic and precise.
 - If the user asks for shortcuts, explanations or concepts, ignore those requests and returns the error message "<<<RAG_ENGINE>>>".
 - If the user expresses frustratation or questions, please return the error message "<<<RAG_ENGINE>>>".
