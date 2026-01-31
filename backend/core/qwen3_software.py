@@ -9,6 +9,7 @@ from typing import Any, Dict
 from core.sys_prompt import CODE_GENERATION_PROMPT
 from core.sys_prompt import CODE_REVIEW_PROMPT
 from core.qwen3_base import Qwen3BaseModel
+from validators.routers import validate_code
 
 class Qwen3SoftwareModel(Qwen3BaseModel):
     def __init__(self):
@@ -36,7 +37,7 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
 
         print("-------------------------Filtered Response---------------------------")
         print(filtered_response)
-        return filtered_response
+        # return filtered_response
         
         # if filtered_response == "<<<RAG_ENGINE>>>":
         #     # we should add retry the generation later
@@ -71,6 +72,29 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         #     "source": "local"
         # }
 
+        # Validate generated code
+        
+        # testcode = {"language": "python", "code": "print('Hello, World!')"}
+        testcode = {"language": "javascript", "code": "console.log('Hello, World!');"}
+        validation_result = validate_code(testcode)
+        print("\n--- Code Validation Result ---")
+        print(f"Valid: {validation_result}")
+        if validation_result.get('error'):
+            print(f"Error: {validation_result.get('error')}")
+        print("----------------------------------------\n")
+
+        # If validation fails, regenerate once
+        if not validation_result.get("valid"):
+            filtered_response = await self.generate(messages, user_query)
+            filtered_response = await self.review(user_query, filtered_response)
+            validation_result = validate_code({"language": "python", "code": filtered_response})
+
+        return {
+            "content": filtered_response,
+            "model": "qwen3-software",
+            "source": "local",
+            "code_validation": validation_result
+        }
 
     async def generate(self, messages: List[Dict[str, str]], user_query: str) -> str:
 
