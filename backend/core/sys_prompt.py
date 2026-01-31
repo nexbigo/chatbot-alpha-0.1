@@ -159,7 +159,8 @@ Finally return ONLY a valid JSON object in this exact structure:
 
 FILTER_RESPONSE_PROMPT = """
 You are a strict response filter.
-Please check if response is responding what is not related to the problem.
+Please check if the response aligns with the problem and given conditions.
+If aligns then return "correct" else return "wrong".
 Return ONLY valid JSON:
 {
   "verdict": "correct" | "wrong"

@@ -48,7 +48,7 @@ class Qwen3MathModel(Qwen3BaseModel):
         
     async def filter_response(self, user_query: str, response: str) -> str:
         try:
-            filterPrompt = f"This is a problem {user_query}. The generated answer is {response}. Please check if the response is correct for this rule"
+            filterPrompt = f"This is a problem {user_query}. The generated answer is {response}."
             result = await super().call_qwen_api(
                 api_url=self.api_check_url,
                 system_prompt=FILTER_RESPONSE_PROMPT,
@@ -64,15 +64,18 @@ class Qwen3MathModel(Qwen3BaseModel):
     async def solve(self, messages: List[Dict[str, str]], user_query: str) -> str:
         try:
             result = await self.generate(messages, user_query)
-            
-            filtered_response = await self.filter_response(user_query, result)
-            parsed_filtered_response = json.loads(filtered_response)
-            filtered_response_verdict = parsed_filtered_response["verdict"].casefold()
-            if(filtered_response_verdict == "correct"):
-                return result
-            else:
-                # return await self.solve(messages, user_query)
-                return "response include unallowed content"
+            return result            
+            # filtered_response = await self.filter_response(user_query, result)
+            # print("-------------------------Filtered Response---------------------------")
+            # print(filtered_response)
+
+            # parsed_filtered_response = json.loads(filtered_response)
+            # filtered_response_verdict = parsed_filtered_response["verdict"].casefold()
+            # if(filtered_response_verdict == "correct"):
+            #     return result
+            # else:
+            #     # return await self.solve(messages, user_query)
+            #     return "response include unallowed content"
         except Exception as e:
             print("Error:", str(e))
             return "I apologize, but I encountered an error: " + str(e)
