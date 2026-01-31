@@ -105,11 +105,8 @@ class LLMRouter:
         }
     async def _handle_qwen3_math(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
-        
-        MAX_RETRY = 5
-        count_retries = 0
-        check_result = "none"
 
+<<<<<<< HEAD
         while (check_result != "correct") :
             response = await self.qwen3_math.generate(messages, user_query)
             print("----------"+ response + "-----------")
@@ -126,9 +123,12 @@ class LLMRouter:
                 "model": "qwen3-math",
                 "source": "local"
             }
+=======
+        response = await self.qwen3_math.solve(messages, user_query)
+>>>>>>> f5afefc3a2ece03f2b7a1ca17a0010fd89380d09
 
         return {
-            "content": "Sorry, we can't solve this problem!!!",
+            "content": response,
             "model": "qwen3-math",
             "source": "local"
         }
