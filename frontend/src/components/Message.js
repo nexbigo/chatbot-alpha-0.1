@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import './Message.css';
-import ReactionMenu from './ReactionMenu';
 import { format } from 'date-fns';
 import { BlockMath } from "react-katex";
+import { FiThumbsUp, FiThumbsDown, FiCopy, FiVolume2, FiRefreshCw, FiFlag, FiGitBranch } from 'react-icons/fi';
 import "katex/dist/katex.min.css";
 
 function Message({ message }) {
-  const [showReactions, setShowReactions] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const isUser = message.role === 'user';
 
   const handleReaction = async (reactionType) => {
@@ -22,8 +22,6 @@ function Message({ message }) {
       if (!response.ok) {
         throw new Error('Failed to add reaction');
       }
-
-      setShowReactions(false);
     } catch (error) {
       console.error('Error adding reaction:', error);
     }
@@ -31,7 +29,6 @@ function Message({ message }) {
 
   const handleCopy = () => {
     navigator.clipboard.writeText(message.content);
-    setShowReactions(false);
   };
 
   const handleReadAloud = () => {
@@ -39,7 +36,6 @@ function Message({ message }) {
       const utterance = new SpeechSynthesisUtterance(message.content);
       window.speechSynthesis.speak(utterance);
     }
-    setShowReactions(false);
   };
 
   const handleRegenerate = async () => {
@@ -53,13 +49,21 @@ function Message({ message }) {
       }
 
       const data = await response.json();
-      // Reload the page or update messages
       window.location.reload();
     } catch (error) {
       console.error('Error regenerating:', error);
     }
-    setShowReactions(false);
   };
+
+  const reactionButtons = [
+    { type: 'good', label: 'Good answer', icon: FiThumbsUp },
+    { type: 'bad', label: 'Bad answer', icon: FiThumbsDown },
+    { type: 'copy', label: 'Copy', icon: FiCopy, isAction: true },
+    { type: 'read_aloud', label: 'Read aloud', icon: FiVolume2, isAction: true },
+    { type: 'regenerate', label: 'Regenerate', icon: FiRefreshCw, isAction: true },
+    { type: 'report', label: 'Report', icon: FiFlag },
+    { type: 'branch', label: 'Branch', icon: FiGitBranch },
+  ];
 
   function Section({ title, children, highlight, centered }) {
     return (
@@ -120,13 +124,57 @@ function Message({ message }) {
         return message.content
       }
     }
+    else if (message.model == "qwen3-rag") {
+      try {
+        const parsedContent = JSON.parse(message.content);
+        return (
+          <>
+            {parsedContent && (
+              <>
+                <Section title="RAG Context">
+                  {parsedContent.map((c, i) => (
+                    <div key={i} className="rag-chunk">
+                      <div className="rag-chunk-content">{c.content}</div>
+                      <div className="rag-chunk-meta">
+                        {c.score != null && (
+                          <span className="rag-meta-item rag-score">
+                            Score: {(typeof c.score === 'number' ? c.score : parseFloat(c.score) || 0).toFixed(3)}
+                          </span>
+                        )}
+                        {c.filename && (
+                          <span className="rag-meta-item rag-filename" title={c.filename}>
+                            {c.filename}
+                          </span>
+                        )}
+                        {(c.chunk_index != null || c.chunk_id != null) && (
+                          <span className="rag-meta-item rag-chunk-id">
+                            Chunk #{c.chunk_index ?? c.chunk_id ?? i + 1}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </Section>
+              </>
+            )}
+          </>
+        )
+      } catch (error) {
+        console.log(error);
+        return message.content
+      }
+    }
     else {
       return message.content;
     }
   }
 
   return (
-    <div className={`message ${isUser ? 'user-message' : 'assistant-message'}`}>
+    <div
+      className={`message ${isUser ? 'user-message' : 'assistant-message'}`}
+      onMouseEnter={() => !isUser && setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <div className="message-content">
         <div className="message-text">
           {
@@ -136,30 +184,34 @@ function Message({ message }) {
         {!isUser && message.model && (
           <div className="message-model">Model: {message.model}</div>
         )}
-        <div className="message-time">
-          {format(new Date(message.created_at), 'HH:mm')}
-        </div>
-      </div>
-      {!isUser && (
-        <div className="message-actions">
-          <button
-            className="reaction-button"
-            onClick={() => setShowReactions(!showReactions)}
-            title="Reactions"
-          >
-            ⋮
-          </button>
-          {showReactions && (
-            <ReactionMenu
-              onReaction={handleReaction}
-              onCopy={handleCopy}
-              onReadAloud={handleReadAloud}
-              onRegenerate={handleRegenerate}
-              onClose={() => setShowReactions(false)}
-            />
+        <div className="message-footer">
+          <span className="message-time">
+            {format(new Date(message.created_at), 'HH:mm')}
+          </span>
+          {!isUser && isHovered && (
+            <div className="reaction-icons">
+              {reactionButtons.map(({ type, label, icon: Icon, isAction }) => (
+                <button
+                  key={type}
+                  className="reaction-icon-btn"
+                  title={label}
+                  onClick={() => {
+                    if (isAction) {
+                      if (type === 'copy') handleCopy();
+                      else if (type === 'read_aloud') handleReadAloud();
+                      else if (type === 'regenerate') handleRegenerate();
+                    } else {
+                      handleReaction(type);
+                    }
+                  }}
+                >
+                  <Icon />
+                </button>
+              ))}
+            </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
