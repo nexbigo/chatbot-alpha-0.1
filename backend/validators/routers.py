@@ -41,9 +41,12 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
             "error": "Missing language or code in payload"
         }
 
-    # code: list -> string
-    code = '\n'.join(codelines)
-    print(f"Code: {code}")
+    # code: list -> string (accept string or list)
+    if isinstance(codelines, (list, tuple)):
+        # code = codelines
+        code = '\n'.join(codelines)
+    else:
+        code = str(codelines or "")
 
     if language in ("python", "py", "python3"):
         # Use the advanced Python validator (AST-based)

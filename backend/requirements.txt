@@ -43,3 +43,8 @@ aiofiles==23.2.1
 httptools==0.6.1
 uvloop==0.19.0; sys_platform != "win32"
 pip install aiohttp==3.8.0
+
+# Optional: comment parsing helpers (Tree-sitter)
+# Compatible with Python 3.8
+tree-sitter>=0.20.0,<0.23.0
+tree-sitter-languages>=0.2.0,<0.4.0
