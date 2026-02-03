@@ -30,12 +30,14 @@ function App() {
     }
   }, []);
 
-  const loadSessions = async () => {
+  const loadSessions = async (selectFirst = false) => {
     try {
       const data = await getSessions();
       setSessions(data);
-      if (data.length > 0 && !currentSessionId) {
+      if (data.length > 0 && (selectFirst || !currentSessionId)) {
         setCurrentSessionId(data[0].id);
+      } else if (data.length === 0) {
+        setCurrentSessionId(null);
       }
     } catch (error) {
       console.error('Error loading sessions:', error);
@@ -49,11 +51,15 @@ function App() {
     setAccessToken(res.access_token);
     setUser(res.user);
     setUserState(res.user);
+    setCurrentSessionId(null);
+    await loadSessions(true);
   };
 
   const handleSignOut = () => {
     clearAuth();
     setUserState(null);
+    setCurrentSessionId(null);
+    loadSessions(true);
   };
 
   const handleNewChat = async () => {
