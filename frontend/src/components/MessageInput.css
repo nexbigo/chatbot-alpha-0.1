@@ -4,6 +4,78 @@
   border-top: 1px solid #e0e0e0;
 }
 
+.message-input-attach-error {
+  max-width: 800px;
+  margin: 0 auto 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #c33;
+  background: #fee;
+  border-radius: 8px;
+}
+
+.message-input-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 800px;
+  margin: 0 auto 10px;
+}
+
+.message-input-attach-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #f0f4f8;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  max-width: 200px;
+}
+
+.message-input-attach-preview {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.message-input-attach-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.message-input-attach-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.message-input-attach-remove:hover {
+  color: #c33;
+  background: #fee2e2;
+}
+
+.message-input-file-hidden {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .message-input-form {
   display: flex;
   align-items: flex-end;
@@ -11,6 +83,43 @@
   max-width: 800px;
   margin: 0 auto;
   width: 100%;
+  position: relative;
+}
+
+.message-input-form.drag-active {
+  outline: 2px dashed #007bff;
+  outline-offset: 2px;
+  border-radius: 24px;
+}
+
+.attach-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: none;
+  border: 1px solid #e0e0e0;
+  border-radius: 50%;
+  color: #666;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.attach-button:hover:not(:disabled) {
+  background: #f0f0f0;
+  border-color: #ccc;
+  color: #333;
+}
+
+.attach-button:disabled {
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+.attach-button svg {
+  font-size: 18px;
 }
 
 .message-input {

@@ -25,6 +25,7 @@ wheels/
 *.db
 *.sqlite
 data/
+logs/
 models/
 *.pth
 *.pt

@@ -16,41 +16,43 @@ class Qwen3MathModel(Qwen3BaseModel):
         self.api_url = os.getenv("QWEN3_MATH_API_URL", "http://localhost:1234/v1/chat/completions")
         self.api_check_url = os.getenv("QWEN3_MATH_API_CHECK_URL", "http://localhost:1234/v1/chat/completions")
 
-    async def solve(self, messages: List[Dict[str, str]], user_query: str) -> str:
+    async def solve(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> str:
         try:
-            query_check_result = await self.check_query(messages, user_query)
+            query_check_result = await self.check_query(messages, user_query, attachments)
             query_check_result = json.loads(query_check_result)
             if query_check_result.get('verdict') == "wrong":
                 return "Please select appropriate model for your query."
             
-            result = await self.generate(messages, user_query)
+            result = await self.generate(messages, user_query, attachments)
             return result
         except Exception as e:
             print("Error:", str(e))
             return "I apologize, but I encountered an error: " + str(e)
 
-    async def check_query(self, messages: List[Dict[str, str]], user_query: str) -> str:
+    async def check_query(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> str:
         try:
             result = await super().call_qwen_api(
                 api_url=self.api_url,
                 system_prompt=MATH_QUERY_CHECK_PROMPT,
                 user_prompt=user_query,
                 model=self.model_path,
-                temperature=0.3
+                temperature=0.7,
+                attachments=attachments
             )
             return result
         except Exception as e:
             print("Error:", str(e))
             return "I apologize, but I encountered an error: " + str(e)
 
-    async def generate(self, messages: List[Dict[str, str]], user_query: str) -> str:
+    async def generate(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> str:
         try:
             result = await super().call_qwen_api(
                 api_url=self.api_url,
                 system_prompt=MATH_GENERATION_PROMPT,
                 user_prompt=user_query,
                 model=self.model_path,
-                temperature=0.3
+                temperature=0.7,
+                attachments=attachments
             )
             return result
         except Exception as e:

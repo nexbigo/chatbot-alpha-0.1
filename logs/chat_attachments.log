@@ -1,0 +1,84 @@
+2026-02-03 00:35:57 | INFO | chat.attachments | pypdf not installed; PDF extraction disabled. pip install pypdf
+2026-02-03 00:35:57 | INFO | chat.attachments | python-docx not installed; Word extraction disabled. pip install python-docx
+2026-02-03 00:35:57 | INFO | chat.attachments | pytesseract/PIL not installed; image OCR disabled. pip install pytesseract pillow
+2026-02-03 00:36:13 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-software session_id=9de3bd96-c41c-4984-8db6-5b25b9d1ea6e
+2026-02-03 00:36:13 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_psdnlcqt.png
+2026-02-03 00:36:13 | INFO | chat.attachments | Multimodal processing started: 1 attachment(s)
+2026-02-03 00:36:13 | INFO | chat.attachments | Processing attachment: filename=Math problem - 1.png content_type=image/png size=36213
+2026-02-03 00:36:13 | WARNING | chat.attachments | Image OCR skipped for Math problem - 1.png (pytesseract/PIL not available)
+2026-02-03 00:36:13 | INFO | chat.attachments | Attachment Math problem - 1.png: extracted=0 chars
+2026-02-03 00:36:13 | INFO | chat.attachments | Multimodal processing finished: combined length=0
+2026-02-03 00:36:13 | INFO | chat.attachments | Multimodal extraction done: combined_len=0
+2026-02-03 00:36:15 | INFO | chat.attachments | Chat upload response: model=qwen3-software response_len=47
+2026-02-03 00:36:15 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_psdnlcqt.png
+2026-02-03 00:36:39 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-math session_id=9de3bd96-c41c-4984-8db6-5b25b9d1ea6e
+2026-02-03 00:36:39 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_t6zxnurs.png
+2026-02-03 00:36:39 | INFO | chat.attachments | Multimodal processing started: 1 attachment(s)
+2026-02-03 00:36:39 | INFO | chat.attachments | Processing attachment: filename=Math problem - 1.png content_type=image/png size=36213
+2026-02-03 00:36:39 | WARNING | chat.attachments | Image OCR skipped for Math problem - 1.png (pytesseract/PIL not available)
+2026-02-03 00:36:39 | INFO | chat.attachments | Attachment Math problem - 1.png: extracted=0 chars
+2026-02-03 00:36:39 | INFO | chat.attachments | Multimodal processing finished: combined length=0
+2026-02-03 00:36:39 | INFO | chat.attachments | Multimodal extraction done: combined_len=0
+2026-02-03 00:36:46 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=186
+2026-02-03 00:36:46 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_t6zxnurs.png
+2026-02-03 00:39:00 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-math session_id=9de3bd96-c41c-4984-8db6-5b25b9d1ea6e
+2026-02-03 00:39:00 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_dhg80nwz.png
+2026-02-03 00:39:00 | INFO | chat.attachments | Multimodal processing started: 1 attachment(s)
+2026-02-03 00:39:00 | INFO | chat.attachments | Processing attachment: filename=Math problem - 1.png content_type=image/png size=36213
+2026-02-03 00:39:00 | WARNING | chat.attachments | Image OCR skipped for Math problem - 1.png (pytesseract/PIL not available)
+2026-02-03 00:39:00 | INFO | chat.attachments | Attachment Math problem - 1.png: extracted=0 chars
+2026-02-03 00:39:00 | INFO | chat.attachments | Multimodal processing finished: combined length=0
+2026-02-03 00:39:00 | INFO | chat.attachments | Multimodal extraction done: combined_len=0
+2026-02-03 00:39:08 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=177
+2026-02-03 00:39:08 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_dhg80nwz.png
+2026-02-03 01:12:50 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-software session_id=9de3bd96-c41c-4984-8db6-5b25b9d1ea6e
+2026-02-03 01:12:50 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_x47w64o4.png
+2026-02-03 01:12:52 | INFO | chat.attachments | Chat upload response: model=qwen3-software response_len=47
+2026-02-03 01:12:52 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_x47w64o4.png
+2026-02-03 01:13:12 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-math session_id=9de3bd96-c41c-4984-8db6-5b25b9d1ea6e
+2026-02-03 01:13:12 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_zh8dgfnb.png
+2026-02-03 01:13:26 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=356
+2026-02-03 01:13:26 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_zh8dgfnb.png
+2026-02-03 01:35:34 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-math session_id=9de3bd96-c41c-4984-8db6-5b25b9d1ea6e
+2026-02-03 01:35:34 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_e55l5_av.png
+2026-02-03 01:36:29 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=156
+2026-02-03 01:36:29 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_e55l5_av.png
+2026-02-03 01:43:42 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-math session_id=9de3bd96-c41c-4984-8db6-5b25b9d1ea6e
+2026-02-03 01:43:42 | INFO | chat.attachments | Saved attachment: filename=Math problem - 2.png content_type=image/png size=23400 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_ick_d4ti.png
+2026-02-03 01:44:12 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=211
+2026-02-03 01:44:12 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_ick_d4ti.png
+2026-02-03 14:01:01 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-software session_id=9de3bd96-c41c-4984-8db6-5b25b9d1ea6e
+2026-02-03 14:01:01 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_njlieqia.png
+2026-02-03 14:01:01 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=925
+2026-02-03 14:01:09 | INFO | chat.attachments | Chat upload response: model=qwen3-software response_len=47
+2026-02-03 14:01:09 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_njlieqia.png
+2026-02-03 14:01:20 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-math session_id=9de3bd96-c41c-4984-8db6-5b25b9d1ea6e
+2026-02-03 14:01:20 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_xkak263k.png
+2026-02-03 14:01:20 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=927
+2026-02-03 14:01:46 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=196
+2026-02-03 14:01:46 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_xkak263k.png
+2026-02-03 14:28:16 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-math session_id=None
+2026-02-03 14:28:16 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_a4a4gajb.png
+2026-02-03 14:28:16 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=929
+2026-02-03 14:28:40 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=226
+2026-02-03 14:28:40 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_a4a4gajb.png
+2026-02-03 14:29:04 | INFO | chat.attachments | Chat upload: message_len=46 file_count=1 model_id=qwen3-math session_id=d77c1613-9a4e-4e5b-b8c2-bb8d01e69acb
+2026-02-03 14:29:04 | INFO | chat.attachments | Saved attachment: filename=Math problem - 2.png content_type=image/png size=23400 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_qxjxpxla.png
+2026-02-03 14:29:04 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=931
+2026-02-03 14:29:38 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=228
+2026-02-03 14:29:38 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_qxjxpxla.png
+2026-02-03 15:35:43 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-math session_id=None
+2026-02-03 15:35:43 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_96iptsqh.png
+2026-02-03 15:35:43 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=933
+2026-02-03 15:36:11 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=196
+2026-02-03 15:36:11 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_96iptsqh.png
+2026-02-03 15:36:27 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-software session_id=8296990f-6a61-451a-b482-ea82dac67482
+2026-02-03 15:36:27 | INFO | chat.attachments | Saved attachment: filename=Math problem - 2.png content_type=image/png size=23400 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_jilkey_9.png
+2026-02-03 15:36:27 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=935
+2026-02-03 15:36:35 | INFO | chat.attachments | Chat upload response: model=qwen3-software response_len=47
+2026-02-03 15:36:35 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_jilkey_9.png
+2026-02-03 15:36:42 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-math session_id=8296990f-6a61-451a-b482-ea82dac67482
+2026-02-03 15:36:42 | INFO | chat.attachments | Saved attachment: filename=Math problem - 2.png content_type=image/png size=23400 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach___p0j__k.png
+2026-02-03 15:36:42 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=937
+2026-02-03 15:37:17 | INFO | chat.attachments | Chat upload response: model=qwen3-math response_len=240
+2026-02-03 15:37:17 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach___p0j__k.png

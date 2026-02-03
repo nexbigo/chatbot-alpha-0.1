@@ -3,16 +3,31 @@ import './App.css';
 import ChatInterface from './components/ChatInterface';
 import Sidebar from './components/Sidebar';
 import ModelSelector from './components/ModelSelector';
-import { getSessions, createSession } from './services/api';
+import AuthModal from './components/AuthModal';
+import { getSessions, signIn, registerUser, getMe } from './services/api';
+import { getAccessToken, setAccessToken, setUser, getUser, clearAuth } from './utils/auth';
 
 function App() {
   const [sessions, setSessions] = useState([]);
   const [currentSessionId, setCurrentSessionId] = useState(null);
   const [selectedModel, setSelectedModel] = useState('qwen3-software');
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [user, setUserState] = useState(getUser());
+  const [authModal, setAuthModal] = useState(null);
 
   useEffect(() => {
     loadSessions();
+  }, []);
+
+  useEffect(() => {
+    if (getAccessToken()) {
+      getMe()
+        .then((data) => {
+          setUserState(data);
+          setUser(data);
+        })
+        .catch(() => clearAuth());
+    }
   }, []);
 
   const loadSessions = async () => {
@@ -25,6 +40,20 @@ function App() {
     } catch (error) {
       console.error('Error loading sessions:', error);
     }
+  };
+
+  const handleAuthSuccess = async (mode, payload) => {
+    const res = mode === 'signin'
+      ? await signIn(payload.email, payload.password)
+      : await registerUser({ email: payload.email, password: payload.password, name: payload.name });
+    setAccessToken(res.access_token);
+    setUser(res.user);
+    setUserState(res.user);
+  };
+
+  const handleSignOut = () => {
+    clearAuth();
+    setUserState(null);
   };
 
   const handleNewChat = async () => {
@@ -64,7 +93,33 @@ function App() {
             selectedModel={selectedModel}
             onModelChange={setSelectedModel}
           />
+          <div className="header-auth">
+            {user && !user.is_guest ? (
+              <>
+                <span className="header-user-email" title={user.email}>{user.email}</span>
+                <button type="button" className="header-signout" onClick={handleSignOut}>
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <button type="button" className="header-signin" onClick={() => setAuthModal('signin')}>
+                  Sign in
+                </button>
+                <button type="button" className="header-register" onClick={() => setAuthModal('register')}>
+                  Register
+                </button>
+              </>
+            )}
+          </div>
         </div>
+        {authModal && (
+          <AuthModal
+            mode={authModal}
+            onClose={() => setAuthModal(null)}
+            onSuccess={handleAuthSuccess}
+          />
+        )}
         <ChatInterface
           sessionId={currentSessionId}
           selectedModel={selectedModel}

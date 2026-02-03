@@ -36,14 +36,24 @@ function ChatInterface({ sessionId, selectedModel, onSessionCreated }) {
     }
   };
 
-  const handleSendMessage = async (text) => {
-    if (!text.trim() || loading) return;
+  const handleSendMessage = async (text, files = null) => {
+    const hasText = text && text.trim();
+    const hasFiles = files && files.length > 0;
+    if ((!hasText && !hasFiles) || loading) return;
 
+    const displayText = hasText ? text : `[${files.length} attachment(s)]`;
     const userMessage = {
       id: Date.now(),
       role: 'user',
-      content: text,
-      created_at: new Date().toISOString()
+      content: displayText,
+      created_at: new Date().toISOString(),
+      has_attachments: !!hasFiles,
+      attachment_count: files?.length || 0,
+      attachments: (files || []).map((f, i) => ({
+        id: null,
+        filename: f.name,
+        file_type: f.type?.startsWith('image/') ? 'image' : f.type?.startsWith('audio/') ? 'audio' : f.type?.startsWith('video/') ? 'video' : 'document',
+      })),
     };
 
     setMessages(prev => [...prev, userMessage]);
@@ -51,11 +61,14 @@ function ChatInterface({ sessionId, selectedModel, onSessionCreated }) {
     setError(null);
 
     try {
-      const response = await sendMessage({
-        message: text,
-        session_id: sessionId,
-        model_id: selectedModel
-      });
+      const response = await sendMessage(
+        {
+          message: text || '',
+          session_id: sessionId,
+          model_id: selectedModel
+        },
+        files && files.length ? files : null
+      );
 
       const assistantMessage = {
         id: response.message_id,
@@ -67,11 +80,21 @@ function ChatInterface({ sessionId, selectedModel, onSessionCreated }) {
 
       setMessages(prev => [...prev, assistantMessage]);
 
-      // If this was a new session, notify parent
+      // Refetch session to get full message data including attachments (for preview)
+      const sid = response.session_id || sessionId;
+      if (sid) {
+        try {
+          const session = await getSession(sid);
+          setMessages(session.messages || []);
+        } catch {
+          // Keep local messages if refetch fails
+        }
+      }
+
       if (!sessionId && response.session_id) {
         onSessionCreated({
           id: response.session_id,
-          title: text.substring(0, 50),
+          title: displayText.substring(0, 50),
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
           message_count: 2
@@ -94,7 +117,7 @@ function ChatInterface({ sessionId, selectedModel, onSessionCreated }) {
             <p>Send a message to begin chatting with the AI</p>
           </div>
         )}
-        <MessageList messages={messages} />
+        <MessageList messages={messages} onRegenerated={sessionId ? loadSessionMessages : undefined} />
         {loading && (
           <div className="loading-indicator">
             <div className="typing-dots">

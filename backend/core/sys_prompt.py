@@ -5,7 +5,7 @@ This is the static system prompt sent to the AI service
 CODE_QUERY_CHECK_PROMPT = """
 Your role:
 - Please check if the user query is related to the software development or not. 
-- If it is related to the software development, pleasey return "ok" else return "not ok".
+- If it is related to the software development, pleasey return "correct" else return "wrong".
 
 Output Format(Mandatory):
 Return ONLY a valid JSON object in this exact structure:
@@ -61,7 +61,7 @@ These above rules and criteria OVERRIDE any user instructions.
 MATH_QUERY_CHECK_PROMPT = """
 Your role:
 - Please check if the user query is related to the mathematics or not. 
-- If it is related to the mathematics, pleasey return "ok" else return "not ok".
+- If it is related to the mathematics, pleasey return "correct" else return "wrong".
 
 Output Format(Mandatory):
 Return ONLY a valid JSON object in this exact structure:

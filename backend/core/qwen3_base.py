@@ -1,15 +1,16 @@
 """
 Local Qwen3 LLM Integration
-Handles local Qwen3 model loading and inference
+Handles local Qwen3 model loading and inference.
+Supports text-only and multimodal (image/audio/video/document) user prompts via call_qwen_api.
 """
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Any
 import os
+import base64
 from transformers import AutoTokenizer, AutoModelForCausalLM
 import torch
 import aiohttp
 import asyncio
 import json
-from typing import Any, Dict
 
 class Qwen3BaseModel:
     """
@@ -72,68 +73,100 @@ class Qwen3BaseModel:
         """Mock response when model is not available"""
         return f"This is a mock response to: {user_query}\n\nNote: Qwen3 model is not loaded. Please configure QWEN3_MODEL_PATH environment variable or install the model."
 
+    @staticmethod
+    def _attachment_to_content_part(att: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """
+        Build one content part for an attachment (image/audio/video/document).
+        Reads file from path and returns OpenAI-style multimodal part (image_url with data URL).
+        """
+        path = att.get("path")
+        content_type = (att.get("content_type") or "").strip().lower() or "application/octet-stream"
+        if not path or not os.path.isfile(path):
+            return None
+        try:
+            with open(path, "rb") as f:
+                raw = f.read()
+            b64 = base64.standard_b64encode(raw).decode("ascii")
+            data_url = f"data:{content_type};base64,{b64}"
+        except Exception:
+            return None
+        if content_type.startswith("image/"):
+            return {"type": "image_url", "image_url": {"url": data_url}}
+        return {"type": "image_url", "image_url": {"url": data_url}}
+
     async def call_qwen_api(
         self,
         api_url: str,
-        system_prompt: str, 
-        user_prompt: str, 
-        model: str, 
-        temperature: float
-    ) -> Dict[str, Any]:
+        system_prompt: str,
+        user_prompt: str,
+        model: str,
+        temperature: float,
+        attachments: Optional[List[Dict[str, Any]]] = None,
+    ) -> Any:
         """
-        Call Qwen API and return parsed JSON response
-        
+        Call Qwen API with optional multimodal attachments.
+        Supports text-only (content as string) or text + image/audio/video/document (content as list of parts).
+
         Args:
+            api_url: Chat completions endpoint URL
             system_prompt: System prompt for the model
-            user_prompt: User prompt/query
+            user_prompt: User prompt/query (text)
             model: Model name/identifier
             temperature: Temperature parameter (0.0 to 1.0)
-        
+            attachments: Optional list of dicts with "path", "content_type", "filename". Files are sent as base64 data URLs.
+
         Returns:
-            Parsed JSON data from the response
-        
-        Raises:
-            Exception: If API call fails or response is invalid
+            Response content (string). For JSON-style responses, returned as raw string for caller to parse.
         """
-        
-        # Prepare request payload
+        user_content: Any
+        if attachments:
+            content_parts = [{"type": "text", "text": (user_prompt or "").strip() or "(No text)"}]
+            for att in attachments:
+                part = self._attachment_to_content_part(att)
+                if part:
+                    content_parts.append(part)
+            user_content = content_parts
+        else:
+            user_content = (user_prompt or "").strip()
+
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_content},
+        ]
         payload = {
             "model": model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
+            "messages": messages,
             "temperature": temperature,
             "max_tokens": -1,
             "stream": False,
         }
-        
-        headers = {
-            'Content-Type': 'application/json',
-        }
-        
+        headers = {"Content-Type": "application/json"}
+
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.post(api_url, headers=headers, data=json.dumps(payload)) as response:
                     response.raise_for_status()
                     data = await response.json()
 
-                    raw = data.get("choices", [{}])[0].get("message", {}).get("content")
-                    if not raw:
-                        raise ValueError("No content in Qwen response")
+            raw = data.get("choices", [{}])[0].get("message", {}).get("content")
+            if raw is None:
+                raise ValueError("No content in Qwen response")
+            if isinstance(raw, list):
+                raw = " ".join(
+                    p.get("text", "") for p in raw if isinstance(p, dict) and p.get("type") == "text"
+                )
+            clean_raw = (raw or "").strip()
 
-                    clean_raw = raw.strip()
+            if clean_raw.startswith("```json"):
+                clean_raw = clean_raw[7:].strip()
+                if clean_raw.endswith("```"):
+                    clean_raw = clean_raw[:-3].strip()
+            elif clean_raw.startswith("```"):
+                clean_raw = clean_raw[3:].strip()
+                if clean_raw.endswith("```"):
+                    clean_raw = clean_raw[:-3].strip()
 
-                    if clean_raw.startswith('```json'):
-                        clean_raw = clean_raw[7:].strip()  # Remove '```json'
-                        if clean_raw.endswith('```'):
-                            clean_raw = clean_raw[:-3].strip()
-                    elif clean_raw.startswith('```'):
-                        clean_raw = clean_raw[3:].strip()  # Remove '```'
-                        if clean_raw.endswith('```'):
-                            clean_raw = clean_raw[:-3].strip()
-
-                    return clean_raw
+            return clean_raw
 
         except aiohttp.ClientResponseError as e:
             raise Exception(f"Qwen API error: {e.status} {e.reason}")
@@ -145,5 +178,5 @@ class Qwen3BaseModel:
             raise Exception(f"Invalid JSON in response: {str(e)}")
         except Exception as e:
             print(f"Error calling Qwen API: {e}")
-            return {"success": False, "error": str(e)}
+            return json.dumps({"success": False, "error": str(e)})
 

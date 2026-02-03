@@ -31,37 +31,36 @@ class LLMRouter:
         model_id: str,
         messages: List[Dict[str, str]],
         session_id: str,
-        user_query: str
+        user_query: str,
+        attachments: Optional[List[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """
-        Route to appropriate LLM based on model_id
-        
-        Args:
-            model_id: Selected model identifier
-            messages: Conversation history
-            session_id: Current session ID
-            user_query: Current user query
-            
-        Returns:
-            Response dictionary with content and metadata
+        Route to appropriate LLM based on model_id.
+        If attachments are provided, user_query is extended with attachment metadata
+        and with extracted_attachment_text (from multimodal processing) when present.
         """
+        effective_query = (user_query or "").strip()
+        if attachments:
+            parts = [f"{a.get('filename', 'file')} ({a.get('content_type', 'unknown')})" for a in attachments]
+            effective_query = effective_query + "\n\n[User attached: " + ", ".join(parts) + "]"
         try:
-            # Route based on model type
             if model_id == "qwen3-software":
-                return await self._handle_qwen3_software(messages, user_query)
+                return await self._handle_qwen3_software(messages, effective_query, attachments)
 
             if model_id == "qwen3-math":
-                return await self._handle_qwen3_math(messages, user_query)
+                return await self._handle_qwen3_math(messages, effective_query, attachments)
 
             elif model_id == "qwen3-rag":
-                return await self._handle_qwen3_rag(messages, user_query)
-            
-            elif model_id.startswith("openai-"):
-                return await self._handle_openai(model_id, messages, user_query)
-            
+                return await self._handle_qwen3_rag(messages, effective_query, attachments)
+
+            elif model_id == "qwen3-analysis":
+                return await self._handle_qwen3_analysis(messages, effective_query, attachments)
+
+            elif model_id == "qwen3-choice":
+                return await self._handle_qwen3_choice(messages, effective_query, attachments)
+
             else:
-                # Default to general filter logic
-                return await self._handle_general_filter(model_id, messages, user_query, session_id)
+                return await self._handle_general_filter(model_id, messages, effective_query, session_id)
         
         except Exception as e:
             return {
@@ -70,14 +69,14 @@ class LLMRouter:
                 "model": model_id
             }
     
-    async def _handle_qwen3_software(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
+    async def _handle_qwen3_software(self, messages: List[Dict], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
 
-        response = await self.qwen3_software.handle_query(messages, user_query)
+        response = await self.qwen3_software.handle_query(messages, user_query, attachments)
         if response == "<<<RAG_ENGINE>>>":
             # we should add retry the generation later
             # user originally asked for concepts, explanations, or any other non-code related questions
-            rag_response = await self._handle_qwen3_rag(messages, user_query)
+            rag_response = await self._handle_qwen3_rag(messages, user_query, attachments)
             return rag_response
         
         return {
@@ -85,14 +84,14 @@ class LLMRouter:
             "model": "qwen3-software",
             "source": "local"
         }
-    async def _handle_qwen3_math(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
+    async def _handle_qwen3_math(self, messages: List[Dict], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
         """Handle Qwen3 software model"""
 
-        response = await self.qwen3_math.solve(messages, user_query)
+        response = await self.qwen3_math.solve(messages, user_query, attachments)
         if response == "<<<RAG_ENGINE>>>":
             # we should add retry the generation later
             # user originally asked for concepts, explanations, or any other non-code related questions
-            rag_response = await self._handle_qwen3_rag(messages, user_query)
+            rag_response = await self._handle_qwen3_rag(messages, user_query, attachments)
             return rag_response
 
         return {
@@ -101,7 +100,7 @@ class LLMRouter:
             "source": "local"
         }
 
-    async def _handle_qwen3_rag(self, messages: List[Dict], user_query: str) -> Dict[str, Any]:
+    async def _handle_qwen3_rag(self, messages: List[Dict], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
         """Handle Qwen3 with RAG using your PDF Ask & Answer backend (/ask API)."""
         # Retrieve relevant chunks from your PDF server (same Qdrant + embeddings as your app)
         
@@ -130,59 +129,14 @@ class LLMRouter:
             "source": "local",
         }
     
-    async def _handle_openai(self, model_id: str, messages: List[Dict], user_query: str) -> Dict[str, Any]:
+    async def _handle_qwen3_analysis(self, messages: List[Dict], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
         """Handle OpenAI API models"""
-        try:
-            from openai import OpenAI
-            import asyncio
-            
-            if not self.openai_api_key:
-                return {
-                    "content": "OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.",
-                    "error": "API key missing",
-                    "model": model_id
-                }
-            
-            # Initialize OpenAI client
-            client = OpenAI(api_key=self.openai_api_key)
-            
-            # Map model IDs to OpenAI model names
-            model_map = {
-                "openai-gpt4": "gpt-4",
-                "openai-gpt3.5": "gpt-3.5-turbo"
-            }
-            
-            openai_model = model_map.get(model_id, "gpt-3.5-turbo")
-            
-            # Format messages for OpenAI
-            formatted_messages = [
-                {"role": msg["role"], "content": msg["content"]}
-                for msg in messages
-            ]
-            formatted_messages.append({"role": "user", "content": user_query})
-            
-            # Run OpenAI call in executor to avoid blocking
-            loop = asyncio.get_event_loop()
-            response = await loop.run_in_executor(
-                None,
-                lambda: client.chat.completions.create(
-                    model=openai_model,
-                    messages=formatted_messages
-                )
-            )
-            
-            return {
-                "content": response.choices[0].message.content,
-                "model": model_id,
-                "source": "openai-api"
-            }
-        except Exception as e:
-            return {
-                "content": f"OpenAI API error: {str(e)}",
-                "error": str(e),
-                "model": model_id
-            }
-    
+        pass
+        
+    async def _handle_qwen3_choice(self, messages: List[Dict], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+        """Handle Qwen3 choice model"""
+        pass
+
     async def _handle_general_filter(
         self,
         model_id: str,

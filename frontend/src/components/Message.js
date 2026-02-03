@@ -1,27 +1,47 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './Message.css';
 import { format } from 'date-fns';
 import { BlockMath } from "react-katex";
-import { FiThumbsUp, FiThumbsDown, FiCopy, FiVolume2, FiRefreshCw, FiFlag, FiGitBranch } from 'react-icons/fi';
+import { FiThumbsUp, FiThumbsDown, FiCopy, FiVolume2, FiRefreshCw, FiFlag, FiGitBranch, FiPaperclip } from 'react-icons/fi';
+import { getAttachmentBlobUrl, addReaction, regenerateMessage } from '../services/api';
 import "katex/dist/katex.min.css";
 
-function Message({ message }) {
+function Message({ message, onRegenerated }) {
   const [isHovered, setIsHovered] = useState(false);
+  const [previewAttachment, setPreviewAttachment] = useState(null);
+  const [previewBlobUrl, setPreviewBlobUrl] = useState(null);
+  const previewBlobUrlRef = useRef(null);
   const isUser = message.role === 'user';
+
+  useEffect(() => {
+    if (!previewAttachment || previewAttachment.file_type !== 'image' || !previewAttachment.id) {
+      setPreviewBlobUrl(null);
+      return;
+    }
+    let cancelled = false;
+    getAttachmentBlobUrl(previewAttachment.id)
+      .then((url) => {
+        if (cancelled && url) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        if (previewBlobUrlRef.current) URL.revokeObjectURL(previewBlobUrlRef.current);
+        previewBlobUrlRef.current = url;
+        setPreviewBlobUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (previewBlobUrlRef.current) {
+        URL.revokeObjectURL(previewBlobUrlRef.current);
+        previewBlobUrlRef.current = null;
+      }
+    };
+  }, [previewAttachment?.id, previewAttachment?.file_type]);
 
   const handleReaction = async (reactionType) => {
     try {
-      const response = await fetch(`/api/reactions/messages/${message.id}/reactions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ reaction_type: reactionType }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to add reaction');
-      }
+      await addReaction(message.id, reactionType);
     } catch (error) {
       console.error('Error adding reaction:', error);
     }
@@ -40,16 +60,9 @@ function Message({ message }) {
 
   const handleRegenerate = async () => {
     try {
-      const response = await fetch(`/api/reactions/messages/${message.id}/regenerate`, {
-        method: 'POST',
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to regenerate');
-      }
-
-      const data = await response.json();
-      window.location.reload();
+      await regenerateMessage(message.id);
+      if (onRegenerated) onRegenerated();
+      else window.location.reload();
     } catch (error) {
       console.error('Error regenerating:', error);
     }
@@ -181,6 +194,34 @@ function Message({ message }) {
             <FormatMessage />
           }
         </div>
+        {message.has_attachments && message.attachment_count > 0 && (message.attachments || []).length > 0 && (
+          <div className="message-attachments">
+            <span className="message-attachments-label">
+              <FiPaperclip /> Attachments:
+            </span>
+            <div className="message-attachments-list">
+              {(message.attachments || []).map((a) => (
+                <button
+                  key={a.id ?? `temp-${a.filename}`}
+                  type="button"
+                  className="message-attachment-link"
+                  onClick={() => {
+                    if (!a.id) return;
+                    if (a.file_type === 'image') {
+                      setPreviewAttachment(a);
+                    } else {
+                      getAttachmentBlobUrl(a.id).then((url) => window.open(url, '_blank'));
+                    }
+                  }}
+                  title={a.id ? (a.file_type === 'image' ? 'Click to preview' : 'Click to open') : 'Loading...'}
+                  disabled={!a.id}
+                >
+                  {a.filename}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {!isUser && message.model && (
           <div className="message-model">Model: {message.model}</div>
         )}
@@ -212,6 +253,34 @@ function Message({ message }) {
           )}
         </div>
       </div>
+      {previewAttachment && previewAttachment.file_type === 'image' && (
+        <div
+          className="attachment-preview-overlay"
+          onClick={() => setPreviewAttachment(null)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === 'Escape' && setPreviewAttachment(null)}
+          aria-label="Close preview"
+        >
+          <div
+            className="attachment-preview-content"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={previewBlobUrl || ''}
+              alt={previewAttachment.filename}
+              className="attachment-preview-img"
+            />
+            <button
+              type="button"
+              className="attachment-preview-close"
+              onClick={() => setPreviewAttachment(null)}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

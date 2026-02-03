@@ -223,8 +223,8 @@ The LLM router supports:
 - **qwen3-software**: Direct local Qwen3 model
 - **qwen3-math**: Direct local Qwen3 model
 - **qwen3-rag**: Qwen3 with RAG context enhancement
-- **openai-gpt4/gpt3.5**: OpenAI API models
-- **Custom models**: General filter logic on top of RAG
+- **qwen3-analysis**: OpenAI API models
+- **qwen3-choice**: General filter logic on top of RAG
 
 ## Development
 
