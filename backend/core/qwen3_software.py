@@ -8,8 +8,10 @@ import json
 from typing import Any, Dict
 from core.sys_prompt import CODE_QUERY_CHECK_PROMPT
 from core.sys_prompt import CODE_GENERATION_PROMPT
+from core.sys_prompt import CODE_REVIEW_PROMPT
 from core.qwen3_base import Qwen3BaseModel
 from validators.routers import validate_code
+from validators.comment_check import remove_comments
 
 class Qwen3SoftwareModel(Qwen3BaseModel):
     def __init__(self):
@@ -33,10 +35,44 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         if validation_result.get('error'):
             print(f"Error: {validation_result.get('error')}")
 
-        # If validation fails, regenerate once
-        # if not validation_result.get("valid"):
-        #     filtered_response = await self.generate(messages, user_query)
-        #     validation_result = validate_code(filtered_response)
+        if validation_result.get("valid"):
+            try:
+                cleaned = remove_comments(validation_result.get("code", ""), validation_result.get("language", ""))
+                validation_result["code"] = cleaned
+            except Exception as e:
+                print("Comment removal failed:", e)
+        else:
+            # Validation failed; construct review request with error and code
+            error_msg = validation_result.get("error", "Unknown validation error")
+            invalid_code = validation_result.get("code", "")
+            language = validation_result.get("language", "python")
+            
+            review_query = f"""The following {language} code failed validation with this error:
+                            Error: {error_msg}
+
+                            Invalid Code:
+                            {invalid_code}
+
+                            Please fix the code to resolve the validation error."""
+            
+            try:
+                reviewed_response = await self.review(messages, review_query)
+                reviewed_response = json.loads(reviewed_response)
+                
+                validation_result = validate_code(reviewed_response)
+
+                if validation_result.get("valid"):
+                    try:
+                        cleaned = remove_comments(validation_result.get("code", ""), validation_result.get("language", ""))
+                        validation_result["code"] = cleaned
+                    except Exception as e:
+                        print("Comment removal failed:", e)
+                else:
+
+                    validation_result["code"] = "sorry I am not able to help you with this issue."
+                    print("Reviewed code is still invalid after review.")
+            except Exception as e:
+                print(f"Review failed: {e}. Returning original code.")
 
         return validation_result["code"]
 
@@ -115,4 +151,21 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         # except Exception as e:
         #     print(f"Error generating response: {e}")
         #     return f"I apologize, but I encountered an error: {str(e)}"
-          
+    
+    async def review(self, messages: List[Dict[str, str]], user_query: str) -> str:
+
+        if not self.model or not self.tokenizer:
+
+            try:
+                result = await super().call_qwen_api(
+                    api_url=self.api_url,
+                    system_prompt=CODE_REVIEW_PROMPT,
+                    user_prompt=user_query,
+                    model=self.model_path,
+                    temperature=0.7
+                )
+                print(f"Resultsssss: {result}")
+                return result
+            except Exception as e:
+                print("Error:", str(e))
+                return "I apologize, but I encountered an error: " + str(e)
