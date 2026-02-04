@@ -31,6 +31,7 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         if response == "<<<RAG_ENGINE>>>":
             return response
 
+        print("Response: ", response)
         parse_result = safe_llm_json_parse(response)
         # validation_result = validate_code(json.loads(response))
         if not parse_result.get("ok"):
@@ -38,6 +39,7 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
             print(f"Cleaned JSON: {parse_result.get('cleaned')}")
             return f"Error: Failed to parse model response as JSON. {parse_result.get('error')}"
 
+        print("Parse result: ", parse_result)
         validation_result = validate_code(parse_result.get("data"))
 
         if validation_result.get('error'):
