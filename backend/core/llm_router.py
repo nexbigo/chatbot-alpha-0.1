@@ -5,6 +5,7 @@ from typing import Dict, Any, Optional, List
 from core.rag import RAGEngine
 from core.qwen3_software import Qwen3SoftwareModel
 from core.qwen3_math import Qwen3MathModel
+from core.qwen3_analysis import Qwen3AnalysisModel
 import os
 import json
 
@@ -130,8 +131,12 @@ class LLMRouter:
         }
     
     async def _handle_qwen3_analysis(self, messages: List[Dict], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
-        """Handle OpenAI API models"""
-        pass
+        response = await self.qwen3_analysis.solve(messages, user_query, attachments)
+        return {
+            "content": response,
+            "model": "qwen3-analysis",
+            "source": "local"
+        }
         
     async def _handle_qwen3_choice(self, messages: List[Dict], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
         """Handle Qwen3 choice model"""

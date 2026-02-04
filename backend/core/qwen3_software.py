@@ -8,7 +8,6 @@ import json
 from typing import Any, Dict
 from core.sys_prompt import CODE_QUERY_CHECK_PROMPT
 from core.sys_prompt import CODE_GENERATION_PROMPT
-from core.sys_prompt import CODE_REVIEW_PROMPT
 from core.qwen3_base import Qwen3BaseModel
 from validators.routers import validate_code
 from validators.comment_check import remove_comments
@@ -168,20 +167,3 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         #     print(f"Error generating response: {e}")
         #     return f"I apologize, but I encountered an error: {str(e)}"
     
-    async def review(self, messages: List[Dict[str, str]], user_query: str) -> str:
-
-        if not self.model or not self.tokenizer:
-
-            try:
-                result = await super().call_qwen_api(
-                    api_url=self.api_url,
-                    system_prompt=CODE_REVIEW_PROMPT,
-                    user_prompt=user_query,
-                    model=self.model_path,
-                    temperature=0.7
-                )
-                print(f"Resultsssss: {result}")
-                return result
-            except Exception as e:
-                print("Error:", str(e))
-                return "I apologize, but I encountered an error: " + str(e)
