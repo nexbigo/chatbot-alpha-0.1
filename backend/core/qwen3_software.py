@@ -12,6 +12,7 @@ from core.sys_prompt import CODE_REVIEW_PROMPT
 from core.qwen3_base import Qwen3BaseModel
 from validators.routers import validate_code
 from validators.comment_check import remove_comments
+from validators.json_paser import safe_llm_json_parse
 
 class Qwen3SoftwareModel(Qwen3BaseModel):
     def __init__(self):
@@ -30,7 +31,14 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
         if response == "<<<RAG_ENGINE>>>":
             return response
 
-        validation_result = validate_code(json.loads(response))
+        parse_result = safe_llm_json_parse(response)
+        # validation_result = validate_code(json.loads(response))
+        if not parse_result.get("ok"):
+            print(f"JSON parsing error: {parse_result.get('error')}")
+            print(f"Cleaned JSON: {parse_result.get('cleaned')}")
+            return f"Error: Failed to parse model response as JSON. {parse_result.get('error')}"
+
+        validation_result = validate_code(parse_result.get("data"))
 
         if validation_result.get('error'):
             print(f"Error: {validation_result.get('error')}")
@@ -57,7 +65,13 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
             
             try:
                 reviewed_response = await self.review(messages, review_query)
-                reviewed_response = json.loads(reviewed_response)
+                review_parse_result = safe_llm_json_parse(reviewed_response)
+                if not review_parse_result.get("ok"):
+                    print(f"Review JSON parsing error: {review_parse_result.get('error')}")
+                    print(f"Returning original code.")
+                    return validation_result["code"]
+                
+                reviewed_response = review_parse_result.get("data")
                 
                 validation_result = validate_code(reviewed_response)
 
