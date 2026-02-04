@@ -20,7 +20,8 @@ def strip_comments(text: str) -> str:
             i += 1
             continue
 
-        if ch == "\\":
+        # Only treat backslash as escape INSIDE a string
+        if ch == "\\" and in_string:
             result.append(ch)
             escaped = True
             i += 1
@@ -60,7 +61,7 @@ def strip_comments(text: str) -> str:
 
 
 # ============================================================
-# 2. Repair malformed "code" array
+# 2. Repair malformed "code" array (simple)
 # ============================================================
 def repair_code_array(json_text: str) -> str:
     lines = json_text.splitlines()
@@ -82,26 +83,26 @@ def repair_code_array(json_text: str) -> str:
             continue
 
         if inside_code_array:
-
             if stripped == "":
                 continue
 
-            if '"' in stripped:
-                match = re.search(r'"(.*?)"', stripped)
+            # If line already looks like a valid JSON string element, keep it
+            if re.match(r'^\s*".*"\s*,?\s*$', line):
+                # Ensure it ends with comma (we will remove trailing comma later)
+                if not line.rstrip().endswith(","):
+                    fixed_lines.append(line.rstrip() + ",")
+                else:
+                    fixed_lines.append(line)
+                continue
 
-                if match:
-                    content = match.group(1)
-                    content = content.replace('"', r"\"")
-
-                    fixed_lines.append(f'    "{content}",')
-                    continue
-
+            # Otherwise ignore unknown broken stuff
             continue
 
         fixed_lines.append(line)
 
     repaired = "\n".join(fixed_lines)
 
+    # Remove trailing comma before closing ]
     repaired = re.sub(r",\s*\n(\s*\])", r"\n\1", repaired)
 
     return repaired
@@ -178,23 +179,50 @@ def extract_language(text: str):
 
 
 # ============================================================
-# 4. Full Safe Parser (Combined)
+# 4. IMPORTANT FIX: Unescape JSON strings safely
+# ============================================================
+def unescape_json_string(s: str) -> str:
+    """
+    Converts JSON escaped sequences:
+      \" -> "
+      \\ -> \
+      \n -> newline
+      \t -> tab
+    """
+    try:
+        return json.loads(f'"{s}"')
+    except Exception:
+        return s
+
+
+# ============================================================
+# 5. Full Safe Parser (Combined)
 # ============================================================
 def safe_llm_json_parse(text: str):
     step1 = strip_comments(text)
     step2 = repair_code_array(step1)
 
+    # Try normal JSON parse first
     try:
+        data = json.loads(step2)
+
+        # If code is list, make sure it is unescaped correctly
+        if isinstance(data, dict) and "code" in data and isinstance(data["code"], list):
+            data["code"] = [unescape_json_string(x) if isinstance(x, str) else x for x in data["code"]]
+
         return {
             "ok": True,
             "repaired": True,
-            "data": json.loads(step2),
-            "cleaned": step2,
+            "data": data
         }
 
+    # Fallback recovery
     except json.JSONDecodeError:
         language = extract_language(step1)
-        code_lines = extract_code_array(step1)
+        raw_code_lines = extract_code_array(step1)
+
+        # FIX: Convert \"INVALID\" -> "INVALID"
+        code_lines = [unescape_json_string(x) for x in raw_code_lines]
 
         return {
             "ok": True,
@@ -203,73 +231,5 @@ def safe_llm_json_parse(text: str):
             "data": {
                 "language": language,
                 "code": code_lines,
-            },
-            "cleaned": step2,
+            }
         }
-
-
-# ============================================================
-# 5. TEST (FIXED INDENTATION)
-# ============================================================
-
-# if __name__ == "__main__":
-
-#     test_input = r'''
-#     {
-#         "language": "python",
-#         "code": [
-#             "def evaluate_expression(expression):",
-#             "    import re",
-#             "    tokens = re.findall(r'\\d+|[()+-*/]', expression)",
-#             "    stack = []",
-#             "    operators = {'+': lambda x, y: x + y, '-': lambda x, y: x - y, '*': lambda x, y: x * y, '/': lambda x, y: x / y}",
-#             "    current_number = ''",
-#             "    for token in tokens:",
-#             "        if token.isdigit():",
-#             "            current_number += token",
-#             "        else:",
-#             "            if current_number:",
-#             "                stack.append(int(current_number))",
-#             "                current_number = ''",
-#             "            if token == '(':",
-#             "                stack.append(token)",
-#             "            elif token == ')':",
-#             "                top_token = stack.pop()",
-#             "                while top_token != '(':",
-#             "                    b = stack.pop()"
-#             "                    a = stack.pop()"
-#             "                    result = operators[top_token](a, b)"
-#             "                    stack.append(result)",
-#             "                    top_token = stack.pop()",
-#             "            else:",
-#             "                while (stack and stack[-1] != '(' and",
-#             "                       (token == '*' or token == '/' or",
-#             "                        stack[-1] in '+-')):",
-#             "                    b = stack.pop()"
-#             "                    a = stack.pop()"
-#             "                    result = operators[stack.pop()](a, b)"
-#             "                    stack.append(result)",
-#             "                stack.append(token)",
-#             "    if current_number:",
-#             "        stack.append(int(current_number))",
-#             "    while stack and stack[-1] != '(':",
-#             "        b = stack.pop()"
-#             "        a = stack.pop()"
-#             "        result = operators[stack.pop()](a, b)"
-#             "        stack.append(result)",
-#             "    return stack.pop()",
-#             "",
-#             "expression = '3 + 5 * (2 - 1)'",
-#             "result = evaluate_expression(expression)",
-#             "print(result)"
-#         ]
-#     }
-#     '''
-
-#     result = safe_llm_json_parse(test_input)
-
-#     print("\n====== CLEANED JSON ======\n")
-#     print(result["cleaned"])
-
-#     print("\n====== FINAL RESULT ======\n")
-#     print(result["data"])
