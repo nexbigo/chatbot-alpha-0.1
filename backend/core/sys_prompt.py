@@ -41,6 +41,8 @@ Code Generation Criteria:
 - No markdown
 - No explanations
 - No comments
+- No line comments
+- No block comments
 - No like console.log(5050), return 20
 - No directly printing known results
 - Implement the requested behavior using real logic
