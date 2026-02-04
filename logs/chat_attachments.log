@@ -207,3 +207,8 @@
 2026-02-04 22:00:21 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=1127
 2026-02-04 22:01:33 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=2207
 2026-02-04 22:01:33 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_l53__4rx.png
+2026-02-05 00:54:27 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=80584799-012c-4ec6-901c-74d2de32f736
+2026-02-05 00:54:27 | INFO | chat.attachments | Saved attachment: filename=Math problem - 23.png content_type=image/png size=15470 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_iw_dapba.png
+2026-02-05 00:54:27 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=1139
+2026-02-05 00:54:27 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=79
+2026-02-05 00:54:27 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_iw_dapba.png

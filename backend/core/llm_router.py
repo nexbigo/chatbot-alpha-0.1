@@ -25,7 +25,7 @@ class LLMRouter:
         self.rag_engine = RAGEngine()
         self.qwen3_software = Qwen3SoftwareModel()
         self.qwen3_math = Qwen3MathModel()
-        self.openai_api_key = os.getenv("OPENAI_API_KEY", "")
+        self.qwen3_analysis = Qwen3AnalysisModel()
     
     async def generate_response(
         self,
