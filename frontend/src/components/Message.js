@@ -115,7 +115,7 @@ function Message({ message, onRegenerated }) {
                     {parsedContent.steps.map((s, i) => (
                       <div key={i} className="step">
                         <span className="step-label">Step {i + 1}</span>
-                        <BlockMath math={s} />
+                        <BlockMath math={s.formula} />
                       </div>
                     ))}
                   </Section>
