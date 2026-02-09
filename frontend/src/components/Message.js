@@ -90,7 +90,7 @@ function Message({ message, onRegenerated }) {
   const FormatMessage = () => {
     if (message.model == "qwen3-math" && !isUser) {
       try {
-        const parsedContent = JSON.parse(message.content);
+        const parsedContent = message.content;
         return (
           <>
             {parsedContent && (

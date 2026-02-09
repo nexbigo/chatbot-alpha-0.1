@@ -86,10 +86,8 @@ Return ONLY a valid JSON object in this exact structure:
 
 RULES:
 - ALL math MUST be valid LaTeX (KaTeX-compatible).
-- DO NOT include $ or $$.
-- Never include $ or $$.
+- Include $.
 - DO NOT include markdown.
-- DO NOT include explanations, descriptions, comments.
 - Each array item must be a standalone equation.
 - Use \\\\\\frac, \\\\\\sqrt, ^, _ properly.
 - Use \\\\\\begin{aligned} only if needed.

@@ -94,9 +94,21 @@ class LLMRouter:
             # user originally asked for concepts, explanations, or any other non-code related questions
             rag_response = await self._handle_qwen3_rag(messages, user_query, attachments)
             return rag_response
+        
+        result = {}
+        
+        try:
+            parsed = json.loads(response)
+            result = {
+                "problem" : parsed["problem"],
+                "steps": parsed["steps"],
+                "final": parsed["final"]
+            }
+        except Exception as e:
+            print(e)
 
         return {
-            "content": response,
+            "content": result,
             "model": "qwen3-math",
             "source": "local"
         }
