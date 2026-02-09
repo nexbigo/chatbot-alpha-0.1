@@ -88,11 +88,17 @@ class Qwen3BaseModel:
                 raw = f.read()
             b64 = base64.standard_b64encode(raw).decode("ascii")
             data_url = f"data:{content_type};base64,{b64}"
+            print(f"Content Type: {content_type}")
         except Exception:
             return None
         if content_type.startswith("image/"):
             return {"type": "image_url", "image_url": {"url": data_url}}
-        return {"type": "image_url", "image_url": {"url": data_url}}
+        if content_type.startswith("audio/"):
+            return {"type": "audio_url", "audio_url": {"url": data_url}}
+        if content_type.startswith("video/"):
+            return {"type": "video_url", "video_url": {"url": data_url}}
+        if content_type.startswith("document/"):
+            return {"type": "document_url", "document_url": {"url": data_url}}
 
     async def call_qwen_api(
         self,

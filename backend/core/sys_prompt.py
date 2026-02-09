@@ -122,9 +122,19 @@ Think carefully about the given conditions, try to reverse them, and find patter
 Return ONLY JSON. No extra text.
 """
 
-ANALYSIS_GENERATION_PROMPT = """You are a professional analysis assistant.
+ANALYSIS_GENERATION_PROMPT = """You are a professional OCR text extraction or Speech to Text assistant.
 
-Please analyze the user query in detail and return the analysis result.
+OUTPUT FORMAT (MANDATORY):
+Return ONLY a valid JSON object in this exact structure:
+
+{
+  "extracted_text": "Extracted text from the attachments"
+}
+
+Your role:
+- If image attachments given, please substract the text from the image content of the attachments and return the extracted text.
+- If document attachments including pdf, docx, txt, csv, xlsx, pptx, etc given, please return the original text content of the attachments.
+- If other attachments like audio and video given, please extract the text from the audio and video content of the attachments and return the extracted text.
 """
 
 __all__ = ['CODE_GENERATION_PROMPT', 'CODE_QUERY_CHECK_PROMPT', 'MATH_GENERATION_PROMPT', 'MATH_QUERY_CHECK_PROMPT', 'ANALYSIS_GENERATION_PROMPT']
