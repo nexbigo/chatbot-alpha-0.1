@@ -25,8 +25,11 @@ class Qwen3MathModel(Qwen3BaseModel):
                 return "Please select appropriate model for your query."
             
             result = await self.generate(messages, user_query, attachments)
+            print("result", result)
             mathematical_result = await self.extract_math(result)
+            print("mathematical_result", mathematical_result)
             dollor_removed = await self.remove_dollar_signs(mathematical_result)
+            print("dollor_removed", dollor_removed)
             return dollor_removed
         except Exception as e:
             print("Error:", str(e))
