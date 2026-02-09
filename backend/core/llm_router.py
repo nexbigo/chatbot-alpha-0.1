@@ -95,6 +95,7 @@ class LLMRouter:
             rag_response = await self._handle_qwen3_rag(messages, user_query, attachments)
             return rag_response
         
+        print("returning response", response)
         return {
             "content": response,
             "model": "qwen3-math",

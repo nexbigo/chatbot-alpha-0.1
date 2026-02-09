@@ -9,6 +9,7 @@ import tempfile
 import os
 import shutil
 import hashlib
+import json
 
 from database.db import get_db
 from database.models import (
@@ -255,12 +256,13 @@ async def chat(
         db.add(user_message)
         db.flush()
 
+        print("Storing assistant message", llm_response["content"])
         # Store assistant message
         assistant_message = Message(
             session_id=session.id,
             user_id=current_user.id,
             role="assistant",
-            content=llm_response["content"],
+            content=json.dumps(llm_response["content"]),
             model=llm_response["model"],
             created_at=datetime.utcnow(),
             meta_data=str(llm_response.get("meta_data", {})),
@@ -268,12 +270,15 @@ async def chat(
         db.add(assistant_message)
         db.commit()
         db.refresh(assistant_message)
+        print("Storing assistant message done")
+
 
         # Increment guest token usage
         if current_user.is_guest:
             current_user.tokens_used = (current_user.tokens_used or 0) + 1
             db.commit()
 
+        print("Adding message to memory")
         # Update memory
         memory_orchestrator.add_message(session.id, "user", request.message)
         memory_orchestrator.add_message(
@@ -286,9 +291,10 @@ async def chat(
         # Update session timestamp
         session.updated_at = datetime.utcnow()
         db.commit()
-        
+        print("Adding message to memory done")
+
         return ChatResponse(
-            response=llm_response["content"],
+            response=json.dumps(llm_response["content"]),
             session_id=session.id,
             message_id=assistant_message.id,
             model=llm_response["model"],
