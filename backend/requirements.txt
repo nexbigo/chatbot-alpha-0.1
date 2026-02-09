@@ -1,4 +1,4 @@
-# Core web framework - Python 3.9 compatible
+# Core web framework - Python 3.8 compatible
 fastapi==0.104.1
 uvicorn[standard]==0.24.0
 pydantic[email]==1.10.13
@@ -9,12 +9,10 @@ starlette==0.27.0
 sqlalchemy==1.4.46
 psycopg2-binary==2.9.9
 
-# ML/AI packages - Python 3.9 compatible
-torch==2.4.0
-transformers==4.57.1
-accelerate==0.30.1
-tokenizers==0.22.2
-torchvision==0.19.0
+# ML/AI packages - Python 3.8 compatible
+torch==2.0.1
+transformers==4.35.0
+tokenizers==0.15.0
 numpy==1.24.3
 scipy==1.10.1
 
@@ -44,9 +42,9 @@ python-dotenv==1.0.0
 aiofiles==23.2.1
 httptools==0.6.1
 uvloop==0.19.0; sys_platform != "win32"
-aiohttp==3.8.0
+pip install aiohttp==3.8.0
 
 # Optional: comment parsing helpers (Tree-sitter)
 # Compatible with Python 3.8
-tree-sitter==0.22.3
-tree-sitter-languages==1.4.0
+tree-sitter>=0.20.0,<0.23.0
+tree-sitter-languages>=0.2.0,<0.4.0

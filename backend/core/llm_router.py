@@ -3,12 +3,9 @@ LLM Router - Routes requests to appropriate LLM based on model selection
 """
 from typing import Dict, Any, Optional, List
 from core.rag import RAGEngine
-
 from core.qwen3_software import Qwen3SoftwareModel
 from core.qwen3_math import Qwen3MathModel
 from core.qwen3_analysis import Qwen3AnalysisModel
-from core.qwen3_omni import Qwen3OmniModel
-
 import os
 import json
 
@@ -29,7 +26,6 @@ class LLMRouter:
         self.qwen3_software = Qwen3SoftwareModel()
         self.qwen3_math = Qwen3MathModel()
         self.qwen3_analysis = Qwen3AnalysisModel()
-        self.qwen3_omni = Qwen3OmniModel()
     
     async def generate_response(
         self,
@@ -135,8 +131,7 @@ class LLMRouter:
         }
     
     async def _handle_qwen3_analysis(self, messages: List[Dict], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
-        # response = await self.qwen3_analysis.solve(messages, user_query, attachments)
-        response = await self.qwen3_omni.solve(messages, user_query, attachments)
+        response = await self.qwen3_analysis.solve(messages, user_query, attachments)
         return {
             "content": response,
             "model": "qwen3-analysis",
