@@ -5,7 +5,7 @@ Routes to the appropriate language validator and returns a unified result.
 """
 from typing import Dict, Any
 
-from .python import validate_python, validate_python_advanced
+from .python import validate_python
 from .javascript import  validate_javascript_advanced
 from .typescript import validate_typescript
 
