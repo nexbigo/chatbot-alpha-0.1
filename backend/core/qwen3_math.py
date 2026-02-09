@@ -29,7 +29,8 @@ class Qwen3MathModel(Qwen3BaseModel):
                 return result
             parsed_result = await self.parse_result(result)
             print("parsed_result", parsed_result)
-            problem = await self.extract_math(parsed_result["problem"])
+            maths_problem = await self.extract_math(parsed_result["problem"])
+            problem = await self.remove_dollar_signs(maths_problem)
             print("problem", problem)
             step_arr = []
             final_result = []
