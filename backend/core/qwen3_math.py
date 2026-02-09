@@ -9,6 +9,7 @@ from typing import Any, Dict
 from core.sys_prompt import MATH_QUERY_CHECK_PROMPT
 from core.sys_prompt import MATH_GENERATION_PROMPT
 from core.qwen3_base import Qwen3BaseModel
+import re
 
 class Qwen3MathModel(Qwen3BaseModel):
     def __init__(self, model_path: Optional[str] = None):
@@ -24,7 +25,9 @@ class Qwen3MathModel(Qwen3BaseModel):
                 return "Please select appropriate model for your query."
             
             result = await self.generate(messages, user_query, attachments)
-            return result
+            mathematical_result = await self.extract_math(result)
+            dollor_removed = await self.remove_dollar_signs(mathematical_result)
+            return dollor_removed
         except Exception as e:
             print("Error:", str(e))
             return "I apologize, but I encountered an error: " + str(e)
@@ -59,3 +62,10 @@ class Qwen3MathModel(Qwen3BaseModel):
             print("Error:", str(e))
             return "I apologize, but I encountered an error: " + str(e)
         
+    async def extract_math(self, text: str):
+        matches = re.findall(r'\$[^$]*\$', text)
+        return ' '.join(matches)
+    
+    async def remove_dollar_signs(self, text: str):
+        result = text.replace('$', '')
+        return result
