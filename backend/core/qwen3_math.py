@@ -42,7 +42,7 @@ class Qwen3MathModel(Qwen3BaseModel):
             for value in parsed_result["final"]:
                 item = await self.extract_math(value)
                 formatted_step = await self.remove_dollar_signs(item)
-                final_result.append(item)
+                final_result.append(formatted_step)
             print("final_result", final_result)
             return {
                 "problem" : problem,
