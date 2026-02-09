@@ -1,6 +1,51 @@
 import json
 import re
 
+# ============================================================
+# 0. Normalize single-escaped newliness
+# ============================================================
+
+def normalize_single_escaped_newlines(text: str) -> str:
+    """
+    Convert single-escaped control sequences like \n into \\n
+    ONLY inside JSON string literals.
+    """
+    result = []
+    in_string = False
+    escaped = False
+    i = 0
+
+    while i < len(text):
+        ch = text[i]
+
+        if escaped:
+            if in_string and ch in ("n", "t", "r"):
+                # Corrected: only add one extra backslash
+                result.append("\\" + ch)
+            else:
+                result.append(ch)
+            escaped = False
+            i += 1
+            continue
+
+        if ch == "\\":
+            result.append(ch)
+            escaped = True
+            i += 1
+            continue
+
+        if ch == '"':
+            in_string = not in_string
+            result.append(ch)
+            i += 1
+            continue
+
+        result.append(ch)
+        i += 1
+
+    return "".join(result)
+
+
 
 # ============================================================
 # 1. Remove comments safely (JSONC style)
@@ -183,23 +228,36 @@ def extract_language(text: str):
 # ============================================================
 def unescape_json_string(s: str) -> str:
     """
-    Converts JSON escaped sequences:
-      \" -> "
-      \\ -> \
-      \n -> newline
-      \t -> tab
+    Decode JSON escapes, but re-escape control characters
+    so Python source code remains valid.
     """
     try:
-        return json.loads(f'"{s}"')
+        decoded = json.loads(f'"{s}"')
     except Exception:
         return s
+
+    # Re-escape characters that would break source code lines
+    decoded = (
+        decoded
+        .replace("\\", "\\\\")
+        .replace("\n", "\\n")
+        .replace("\t", "\\t")
+        .replace("\r", "\\r")
+    )
+
+    return decoded
 
 
 # ============================================================
 # 5. Full Safe Parser (Combined)
 # ============================================================
 def safe_llm_json_parse(text: str):
-    step1 = strip_comments(text)
+    # step0 = normalize_single_escaped_newlines(text)
+    # step1 = strip_comments(text)
+    # step2 = repair_code_array(step1)
+
+    step0 = normalize_single_escaped_newlines(text)
+    step1 = strip_comments(step0)
     step2 = repair_code_array(step1)
 
     # Try normal JSON parse first
@@ -213,7 +271,8 @@ def safe_llm_json_parse(text: str):
         return {
             "ok": True,
             "repaired": True,
-            "data": data
+            "data": data,
+            "cleaned": step2,
         }
 
     # Fallback recovery
@@ -231,5 +290,6 @@ def safe_llm_json_parse(text: str):
             "data": {
                 "language": language,
                 "code": code_lines,
-            }
+            },
+            "cleaned": step2,
         }
