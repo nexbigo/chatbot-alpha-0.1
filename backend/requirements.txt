@@ -12,7 +12,7 @@ psycopg2-binary==2.9.9
 # ML/AI packages - Python 3.8 compatible
 torch==2.0.1
 transformers==4.35.0
-tokenizers==0.15.0
+tokenizers==0.14.0
 numpy==1.24.3
 scipy==1.10.1
 
@@ -42,9 +42,9 @@ python-dotenv==1.0.0
 aiofiles==23.2.1
 httptools==0.6.1
 uvloop==0.19.0; sys_platform != "win32"
-pip install aiohttp==3.8.0
+aiohttp==3.8.0
 
 # Optional: comment parsing helpers (Tree-sitter)
 # Compatible with Python 3.8
 tree-sitter>=0.20.0,<0.23.0
-tree-sitter-languages>=0.2.0,<0.4.0
+tree-sitter-languages==1.4.0

@@ -78,7 +78,7 @@ pip install -r requirements.txt
 
 ### If tokenizers fails:
 - This is a dependency of transformers
-- Try: `pip install tokenizers==0.15.0 --no-build-isolation`
+- Try: `pip install tokenizers==0.14.0 --no-build-isolation`
 
 ### If httptools fails:
 - This is optional for uvicorn (provides better performance)
