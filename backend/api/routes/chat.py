@@ -262,7 +262,7 @@ async def chat(
             session_id=session.id,
             user_id=current_user.id,
             role="assistant",
-            content=json.dumps(llm_response["content"]),
+            content=llm_response["content"],
             model=llm_response["model"],
             created_at=datetime.utcnow(),
             meta_data=str(llm_response.get("meta_data", {})),
@@ -294,7 +294,7 @@ async def chat(
         print("Adding message to memory done")
 
         return ChatResponse(
-            response=json.dumps(llm_response["content"]),
+            response=llm_response["content"],
             session_id=session.id,
             message_id=assistant_message.id,
             model=llm_response["model"],

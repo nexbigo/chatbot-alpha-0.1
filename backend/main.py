@@ -54,6 +54,7 @@ async def get_models():
             {"id": "qwen3-math", "name": "Qwen3 Math", "type": "local"},
             {"id": "qwen3-rag", "name": "Qwen3 with RAG", "type": "rag"},
             {"id": "qwen3-analysis", "name": "Qwen3 Analysis", "type": "local"},
+            {"id": "qwen3-medical", "name": "Qwen3 Medical", "type": "local"},
             {"id": "qwen3-choice", "name": "Qwen3 Choice", "type": "local"},
         ]
     }

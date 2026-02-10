@@ -45,11 +45,11 @@ class Qwen3MathModel(Qwen3BaseModel):
                 formatted_step = await self.remove_dollar_signs(item)
                 final_result.append(formatted_step)
             print("final_result", final_result)
-            return {
+            return json.dumps({
                 "problem" : problem,
                 "steps": step_arr,
                 "final": final_result
-            }
+            })
         except Exception as e:
             print("Error:", str(e))
             return "I apologize, but I encountered an error: " + str(e)
