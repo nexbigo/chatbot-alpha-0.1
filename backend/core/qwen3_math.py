@@ -37,7 +37,7 @@ class Qwen3MathModel(Qwen3BaseModel):
             for value in parsed_result["steps"]:
                 item = await self.extract_math(value["formula"])
                 formatted_step = await self.remove_dollar_signs(item)
-                step_arr.append(formatted_step)
+                step_arr.append('"' + formatted_step + '"')
             print("step_arr", step_arr)
 
             for value in parsed_result["final"]:

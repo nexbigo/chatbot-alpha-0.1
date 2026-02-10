@@ -105,13 +105,12 @@ Return ONLY a valid JSON object in this exact structure:
 """
 
 MATH_GENERATION_PROMPT = """You are a professional mathematical problem-solving assistant.
-No matter what language the user input is, you should always inference in English.
 
 OUTPUT FORMAT (MANDATORY):
 Return ONLY a valid JSON object in this exact structure:
 
 {
-  "problem": "LaTeX string",
+  "problem": "LaTeX string",  
   "steps": [{text: "Explanation", formula: "Latex Mathematical formula expression"}],
   "final": ["LaTeX string"]
 }
@@ -121,8 +120,8 @@ RULES:
 - Include $.
 - DO NOT include markdown.
 - Each array item must be a standalone equation.
-- Use \\\\\\frac, \\\\\\sqrt, ^, _ properly.
-- Use \\\\\\begin{aligned} only if needed.
+- Use \\\\frac, \\\\sqrt, ^, _ properly.
+- Use \\\\begin{aligned} only if needed.
 - Solve the problem using only latex equations, latex formulas, latex constants, latex variables. NO External Text.
 - You need to write the problem using only latex equations, NOT External texts.
 - Express the question using only equations and formulas. NOT external Text.

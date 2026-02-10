@@ -29,7 +29,7 @@ function Message({ message, onRegenerated }) {
         previewBlobUrlRef.current = url;
         setPreviewBlobUrl(url);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       cancelled = true;
       if (previewBlobUrlRef.current) {
@@ -88,9 +88,21 @@ function Message({ message, onRegenerated }) {
   }
 
   const FormatMessage = () => {
+    const removes = (str) => {
+      if (str.includes('\"')) {
+        str.split('\"').join('"');
+        console.log(str);
+      }
+      return str;
+    }
     if (message.model == "qwen3-math" && !isUser) {
       try {
-        const parsedContent = JSON.parse(message.content);
+
+        if (message.content.includes('\"')) {
+          message.content.split('\"').join('"')
+        }
+        parse_message = removes(message.content)
+        const parsedContent = JSON.parse(parse_message);
         return (
           <>
             {parsedContent && (
@@ -101,7 +113,7 @@ function Message({ message, onRegenerated }) {
                     {parsedContent.problem}
                   </p>
                 </Section>
-{/* 
+                {/* 
                 {parsedContent.formulas?.length > 0 && (
                   <Section title="Formulas" centered>
                     {parsedContent.formulas.map((f, i) => (
