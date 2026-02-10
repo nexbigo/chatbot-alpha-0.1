@@ -101,7 +101,7 @@ function Message({ message, onRegenerated }) {
         if (message.content.includes('\"')) {
           message.content.split('\"').join('"')
         }
-        parse_message = removes(message.content)
+        let parse_message = removes(message.content)
         const parsedContent = JSON.parse(parse_message);
         return (
           <>

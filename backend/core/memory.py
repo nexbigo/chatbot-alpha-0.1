@@ -37,7 +37,7 @@ class MemoryOrchestrator:
         if len(self.short_term_memory[session_id]) > self.max_short_term_messages:
             # Move oldest messages to long-term storage
             messages_to_store = self.short_term_memory[session_id][:-self.max_short_term_messages]
-            self._store_to_long_term(session_id, messages_to_store)
+            # self._store_to_long_term(session_id, messages_to_store)
             self.short_term_memory[session_id] = self.short_term_memory[session_id][-self.max_short_term_messages:]
     
     def get_conversation_context(self, session_id: str, limit: int = 10) -> List[Dict]:
