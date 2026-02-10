@@ -7,6 +7,7 @@ import os
 import json
 from typing import Any, Dict
 from core.sys_prompt import MEDICAL_QUERY_CHECK_PROMPT
+from core.sys_prompt import MEDICAL_GENERATION_PROMPT
 from core.sys_prompt import MEDICAL_GENERATION_PROMPT_V1
 from core.qwen3_base import Qwen3BaseModel
 import re
@@ -52,7 +53,7 @@ class Qwen3MedicalModel(Qwen3BaseModel):
         try:
             result = await super().call_qwen_api(
                 api_url=self.api_url,
-                system_prompt=MEDICAL_GENERATION_PROMPT_V1,
+                system_prompt=MEDICAL_GENERATION_PROMPT,
                 user_prompt=user_query,
                 model=self.model_path,
                 temperature=0.7,
