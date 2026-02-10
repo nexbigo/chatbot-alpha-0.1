@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { getGuestId, getAccessToken } from '../utils/auth';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://192.168.121.20:8000';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://192.168.121.25:8000';
 
 export const getAttachmentContentUrl = (attachmentId) =>
   `${API_BASE_URL}/api/attachments/${attachmentId}/content`;
