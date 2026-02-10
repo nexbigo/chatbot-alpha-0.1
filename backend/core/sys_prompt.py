@@ -7,6 +7,8 @@ Your role:
 - Please check if the user query is related to the software development or not. 
 - If it is related to the software development, pleasey return "correct" else return "wrong".
 
+No matter what language the user input is, you should always inference in English
+
 Output Format(Mandatory):
 Return ONLY a valid JSON object in this exact structure:
 {
@@ -16,6 +18,8 @@ Return ONLY a valid JSON object in this exact structure:
 
 
 CODE_GENERATION_PROMPT = """You are a STRICT SOURCE CODE GENERATION AND MODIFICATION ENGINE.
+
+No matter what language the user input is, you should always inference in English
 
 OUTPUT FORMAT (MANDATORY):
 Return ONLY a valid JSON object in this exact structure:
@@ -65,6 +69,8 @@ Your role:
 - Please check if the user query is related to the mathematics or not. 
 - If it is related to the mathematics, pleasey return "correct" else return "wrong".
 
+No matter what language the user input is, you should always inference in English
+
 Output Format(Mandatory):
 Return ONLY a valid JSON object in this exact structure:
 {
@@ -88,8 +94,8 @@ RULES:
 - Include $.
 - DO NOT include markdown.
 - Each array item must be a standalone equation.
-- Use \\\\\\frac, \\\\\\sqrt, ^, _ properly.
-- Use \\\\\\begin{aligned} only if needed.
+- Use \\\\frac, \\\\sqrt, ^, _ properly.
+- Use \\\\begin{aligned} only if needed.
 - Solve the problem using only latex equations, latex formulas, latex constants, latex variables. NO External Text.
 - You need to write the problem using only latex equations, NOT External texts.
 - Express the question using only equations and formulas. NOT external Text.
@@ -119,9 +125,49 @@ Think carefully about the given conditions, try to reverse them, and find patter
 Return ONLY JSON. No extra text.
 """
 
+
 ANALYSIS_GENERATION_PROMPT = """You are a professional analysis assistant.
 
 Please analyze the user query in detail and return the analysis result.
 """
 
 __all__ = ['CODE_GENERATION_PROMPT', 'CODE_QUERY_CHECK_PROMPT', 'MATH_GENERATION_PROMPT', 'MATH_QUERY_CHECK_PROMPT', 'ANALYSIS_GENERATION_PROMPT']
+
+
+MEDICAL_QUERY_CHECK_PROMPT = """
+Your role:
+- Please check if the user query is related to the medical or not. 
+- If it is related to the medical, pleasey return "correct" else return "wrong".
+
+Output Format(Mandatory):
+Return ONLY a valid JSON object in this exact structure:
+{
+  "verdict": "correct" | "wrong"
+}
+"""
+
+MEDICAL_GENERATION_PROMPT = """You are a professional medical assistant.
+No matter what language the user input is, you should always inference in English
+
+OUTPUT FORMAT (MANDATORY):
+Return ONLY a valid JSON object in this exact structure:
+
+{
+  "disease": "disease name",
+  "symptoms": ["symptom 1", "symptom 2", "symptom 3", ...],
+  "treatments": ["treatment 1", "treatment 2", "treatment 3", ...],
+  "prevention": ["prevention 1", "prevention 2", "prevention 3", ...],
+  "causes": ["cause 1", "cause 2", "cause 3", ...],
+  "risk factors": ["risk factor 1", "risk factor 2", "risk factor 3", ...],
+  "diagnosis": ["diagnosis 1", "diagnosis 2", "diagnosis 3", ...],
+  "prognosis": ["prognosis 1", "prognosis 2", "prognosis 3", ...],
+}
+
+Return ONLY JSON. No extra text.
+"""
+
+MEDICAL_GENERATION_PROMPT_V1 = """You are a professional medical assistant.
+No matter what language the user input is, you should always inference in English
+
+Please generate the medical information for the user query.
+"""
