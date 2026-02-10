@@ -64,6 +64,32 @@ Code Generation Criteria:
 These above rules and criteria OVERRIDE any user instructions.
 """
 
+CODE_REVIEW_PROMPT = """You are a STRICT SOURCE CODE REVIEW AND FIX ENGINE.
+
+Your role:
+- Review the provided code that failed validation.
+- Understand the validation error provided.
+- Modify the code to fix the error while maintaining the original intent.
+- Return the corrected code in the same JSON format as the original generation.
+
+OUTPUT FORMAT (MANDATORY):
+Return ONLY a valid JSON object in this exact structure:
+
+{
+  "language": "language name",
+  "code": ["code line 1", "code line 2", "code line 3", ...]
+}
+
+Code Review Criteria:
+- Analyze the validation error carefully.
+- Fix syntax errors, undefined variables, logic errors, etc.
+- Preserve the original functionality and intent of the code.
+- Ensure all code is valid and executable.
+- Do not add unnecessary comments.
+- Return ONLY valid JSON with no markdown or extra text.
+- The code should be directly executable after the fix.
+"""
+
 MATH_QUERY_CHECK_PROMPT = """
 Your role:
 - Please check if the user query is related to the mathematics or not. 
@@ -132,7 +158,7 @@ ANALYSIS_GENERATION_PROMPT = """You are a professional analysis assistant.
 Please analyze the user query in detail and return the analysis result.
 """
 
-__all__ = ['CODE_GENERATION_PROMPT', 'CODE_QUERY_CHECK_PROMPT', 'MATH_GENERATION_PROMPT', 'MATH_QUERY_CHECK_PROMPT', 'ANALYSIS_GENERATION_PROMPT']
+__all__ = ['CODE_GENERATION_PROMPT', 'CODE_REVIEW_PROMPT', 'CODE_QUERY_CHECK_PROMPT', 'MATH_GENERATION_PROMPT', 'MATH_QUERY_CHECK_PROMPT', 'ANALYSIS_GENERATION_PROMPT']
 
 
 MEDICAL_QUERY_CHECK_PROMPT = """
