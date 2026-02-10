@@ -73,6 +73,7 @@ Return ONLY a valid JSON object in this exact structure:
 """
 
 MATH_GENERATION_PROMPT = """You are a professional mathematical problem-solving assistant.
+No matter what language the user input is, you should always inference in English.
 
 OUTPUT FORMAT (MANDATORY):
 Return ONLY a valid JSON object in this exact structure:
