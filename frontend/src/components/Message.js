@@ -88,30 +88,22 @@ function Message({ message, onRegenerated }) {
   }
 
   const FormatMessage = () => {
-    const removes = (str) => {
-      if (str.includes('\"')) {
-        str.split('\"').join('"');
-        console.log(str);
-      }
-      return str;
-    }
     if (message.model == "qwen3-math" && !isUser) {
       try {
 
         if (message.content.includes('\"')) {
           message.content.split('\"').join('"')
         }
-        let parse_message = removes(message.content)
-        const parsedContent = JSON.parse(parse_message);
+        const parsedContent = JSON.parse(message.content);
         return (
           <>
             {parsedContent && (
               <>
                 <Section title="Problem">
-                  {/* <BlockMath math={parsedContent.problem} /> */}
-                  <p className='math-problem'>
-                    {parsedContent.problem}
-                  </p>
+                  <BlockMath math={parsedContent.problem} />
+                  {/* <p className='math-problem'> */}
+                    {/* {parsedContent.problem} */}
+                  {/* </p> */}
                 </Section>
                 {/* 
                 {parsedContent.formulas?.length > 0 && (
@@ -127,7 +119,7 @@ function Message({ message, onRegenerated }) {
                     {parsedContent.steps.map((s, i) => (
                       <div key={i} className="step">
                         <span className="step-label">Step {i + 1}</span>
-                        <BlockMath math={s.formula} />
+                        <BlockMath math={s} />
                       </div>
                     ))}
                   </Section>
