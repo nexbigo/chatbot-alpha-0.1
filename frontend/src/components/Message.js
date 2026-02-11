@@ -100,10 +100,10 @@ function Message({ message, onRegenerated }) {
             {parsedContent && (
               <>
                 <Section title="Problem">
-                  {/* <BlockMath math={parsedContent.problem} /> */}
-                  <p className='math-problem'>
-                    {parsedContent.problem}
-                  </p>
+                  <BlockMath math={parsedContent.problem} />
+                  {/* <p className='math-problem'> */}
+                    {/* {parsedContent.problem} */}
+                  {/* </p> */}
                 </Section>
                 {/* 
                 {parsedContent.formulas?.length > 0 && (
