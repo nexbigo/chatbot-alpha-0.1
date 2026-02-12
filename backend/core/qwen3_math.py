@@ -11,6 +11,9 @@ from core.sys_prompt import MATH_GENERATION_PROMPT
 from core.qwen3_base import Qwen3BaseModel
 import re
 
+from validators.math_json_sanitizer import parse_math_json_safe
+
+
 class Qwen3MathModel(Qwen3BaseModel):
     def __init__(self, model_path: Optional[str] = None):
         super().__init__(model_path)
@@ -94,10 +97,9 @@ class Qwen3MathModel(Qwen3BaseModel):
         return result
     
     async def parse_result(self, text: str):
-        parsed = json.loads(text)
-        
+        parsed = parse_math_json_safe(text)
         result = {
-            "problem" : parsed["problem"],
+            "problem": parsed["problem"],
             "steps": parsed["steps"],
             "final": parsed["final"]
         }
