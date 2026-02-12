@@ -27,6 +27,7 @@ class Qwen3MathModel(Qwen3BaseModel):
             result = await self.generate(messages, user_query, attachments)
             if result == "<<<RAG_ENGINE>>>":
                 return result
+            print("result", result)
             parsed_result = await self.parse_result(result)
             print("parsed_result", parsed_result)
             maths_problem = await self.extract_math(parsed_result["problem"])

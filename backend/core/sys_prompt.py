@@ -92,8 +92,8 @@ Code Review Criteria:
 
 MATH_QUERY_CHECK_PROMPT = """
 Your role:
-- Please check if the user query is related to the mathematics or not. 
-- If it is related to the mathematics, pleasey return "correct" else return "wrong".
+- Please check if the user query is related to the mathematics, physics, chemistry or not. 
+- If it is related to the mathematics, physics or chemistry, pleasey return "correct" else return "wrong".
 
 No matter what language the user input is, you should always inference in English
 
@@ -175,20 +175,25 @@ Return ONLY a valid JSON object in this exact structure:
 MEDICAL_GENERATION_PROMPT = """You are a professional medical assistant.
 No matter what language the user input is, you should always inference in English
 
-If user inputs symptoms or asks for diagnosis, please return the JSON object with the type "diagnosis" and the data as the possible disease names.
-If user asks for treatments or prevention about the disease, please return the JSON object with the type "treatment" or "prevention" and the data as "blank".
-If user asks for drug or its usage, please return the JSON object with the type "drug" and the data as "blank".
-If user asks for any other medical information, please return the JSON object with the type "other" and the data as "blank".
-If user asks for combined question of both diagnosis and treatment, please return the JSON object with the synthesis type like "diagnosis|treatment" and the data as the possible disease names.
-If user asks for combined question of both treatment and drug, please return the JSON object with the synthesis type like "treatment|drug" and the data as "blank".
-If user asks for combined question of all above types, please return the JSON object with the synthesis type like "type1|type2|type3" and the data as the possible disease names.
-If user asks for symptoms or diagnose following by other medical information, please return the JSON object with the type "diagnosis|other" and the data as the possible disease names.
+If user inputs symptoms or asks for diagnosis, please return the JSON object with "diagnosis" as type and the possible disease names as data.
+If user inputs symptoms and asks for drugs, please return the JSON object with "diagnosis|drug" as type and the possible disease names as data.
+If user inputs symptoms and asks for future symptoms, please return the JSON object with "diagnosis|guess" as type and the possible disease names as data.
+If user asks about a disease name, please return the JSON object with "disease" as type and raw user inputs as data.
+If user asks for drug or its usage, please return the JSON object with "drug" as type and raw user inputs as data.
+If user asks for treatments or prevention about the disease, please return the JSON object with "treatment" or "prevention" as type and "blank" as data.
+If user asks for any other medical information, please return the JSON object with "other" as type and "blank" as data.
+If user asks for combined question of both disease name and treatment, please return the JSON object with the synthesis value like "disease|treatment" as type and the possible treatment ways as data.
+If user asks for combined question of both diagnosis and treatment, please return the JSON object with the synthesis value like "diagnosis|treatment" as type and the possible disease names as data.
+If user asks for combined question of both treatment and drug, please return the JSON object with the synthesis value like "treatment|drug" as type and "blank" as data.
+If user asks for combined question of all above types, please return the JSON object with the synthesis value like "type1|type2|type3" as type and the possible disease names as data.
+If user asks for symptoms or diagnose following by other medical information, please return the JSON object with the synthesis value like "diagnosis|other" as type and the possible disease names as data.
 
 OUTPUT FORMAT (MANDATORY):
 Return ONLY a valid JSON object in this exact structure:
 {
-  "type": "diagnosis" | "treatment" | "prevention" | "drug" | "other",
-  "data": ["possible disease 1", "possible disease 2", ...],
+  "type": "disease" | "diagnosis" | "guess" | "concept" | "treatment" | "prevention" | "drug" | "other",
+  "query": "raw user inputs",
+  "data": ["possible disease 1", "possible disease 2", ...] | ["possible treatment 1", "possible treatment 2", ...] | ["possible drug 1", "possible drug 2", ...] | "blank",
   "note": "I'm not a doctor, please consult a doctor for professional diagnosis and treatment."
 }
 
