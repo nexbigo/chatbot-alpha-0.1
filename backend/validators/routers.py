@@ -100,6 +100,32 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
             "error": res.get("error")
         }
 
+    if language in ("java",):
+        res = validate_java(code)
+        return {
+            "language": "java",
+            "code": code,
+            "valid": bool(res.get("valid")),
+            "error": res.get("error")
+        }
+
+    if language in ("c++","cpp"):
+        res = validate_cpp(code)
+        return {
+            "language": "cpp",
+            "code": code,
+            "valid": bool(res.get("valid")),
+            "error": res.get("error")
+        }
+    
+    if language in ("c"):
+        res = validate_c(code)
+        return {
+            "language": "c",
+            "code": code,
+            "valid": bool(res.get("valid")),
+            "error": res.get("error")
+        }
     # Future language validators can be added here, e.g. JavaScript, Java, Go, etc.
 
     return {
