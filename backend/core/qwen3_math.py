@@ -37,17 +37,19 @@ class Qwen3MathModel(Qwen3BaseModel):
             problem = await self.remove_dollar_signs(maths_problem)
             print("problem", problem)
             step_arr = []
-            final_result = []
+            # final_result = []
+            final_math = await self.extract_math(parsed_result["final"])
+            final_result = await self.remove_dollar_signs(final_math)
             for value in parsed_result["steps"]:
                 item = await self.extract_math(value["formula"])
                 formatted_step = await self.remove_dollar_signs(item)
-                step_arr.append('"' + formatted_step + '"')
+                step_arr.append(formatted_step)
             print("step_arr", step_arr)
 
-            for value in parsed_result["final"]:
-                item = await self.extract_math(value)
-                formatted_step = await self.remove_dollar_signs(item)
-                final_result.append(formatted_step)
+            # for value in parsed_result["final"]:
+            #     item = await self.extract_math(value)
+            #     formatted_step = await self.remove_dollar_signs(item)
+            #     final_result.append(formatted_step)
             print("final_result", final_result)
             return json.dumps({
                 "problem" : problem,
