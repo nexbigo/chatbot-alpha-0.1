@@ -112,7 +112,7 @@ Return ONLY a valid JSON object in this exact structure:
 {
   "problem": "LaTeX string",  
   "steps": [{"text": "Explanation", "formula": "Latex Mathematical formula expression"}],
-  "final": ["LaTeX string"]
+  "final": "LaTeX string"
 }
 
 RULES:

@@ -271,10 +271,55 @@ def _attempt_json_repair(text: str) -> str:
     return text
 
 
+def _escape_control_chars_in_strings(s: str) -> str:
+    """Escape control characters (e.g. raw newlines) only inside JSON string values."""
+    result = []
+    i = 0
+    in_string = False
+    escape_next = False
+    while i < len(s):
+        c = s[i]
+        if escape_next:
+            result.append(c)
+            escape_next = False
+            i += 1
+            continue
+        if in_string:
+            if c == '\\':
+                result.append(c)
+                escape_next = True
+                i += 1
+                continue
+            if c == '"':
+                in_string = False
+                result.append(c)
+                i += 1
+                continue
+            if ord(c) < 32:
+                if c == '\n':
+                    result.append('\\n')
+                elif c == '\r':
+                    result.append('\\r')
+                elif c == '\t':
+                    result.append('\\t')
+                else:
+                    result.append(f'\\u{ord(c):04x}')
+                i += 1
+                continue
+            result.append(c)
+            i += 1
+            continue
+        if c == '"':
+            in_string = True
+        result.append(c)
+        i += 1
+    return ''.join(result)
+
+
 def parse_llm_json(text: str):
     """
     Parse LLM-generated JSON, repairing common quote/format issues.
-    Same logic as fix-llm-json: try parse, then apply repairs in a loop.
+    Same logic as fix-llm-json.js: try parse, then apply repairs in a loop.
 
     :param text: Raw JSON string from LLM
     :return: Parsed object (dict/list)
@@ -287,6 +332,7 @@ def parse_llm_json(text: str):
     except json.JSONDecodeError:
         pass
 
+    # Quote repairs first, then control-char (so we add missing " before escaping newlines)
     repairs = [
         lambda s: re.sub(r'"(\s*)(\}{|\}^{|\}_{)', r'\1\2', s),
         lambda s: re.sub(r'(\d)"(\s*)(\}{|\}^{|})', r'\1\2\3', s),
@@ -301,6 +347,7 @@ def parse_llm_json(text: str):
         lambda s: re.sub(r',(\s*)]', r'\1]', s),
         lambda s: re.sub(r',(\s*)}', r'\1}', s),
         lambda s: re.sub(r'(\\+)"(\s*)(\d|\\|\{|\})', r'\1\2\3', s),
+        _escape_control_chars_in_strings,  # after quote fixes: escape raw newlines etc. inside strings
     ]
 
     max_passes = 5
@@ -320,6 +367,7 @@ def parse_llm_json(text: str):
 
     # Last attempt: reset and apply minimal repairs once
     str_ = text.strip()
+    str_ = _escape_control_chars_in_strings(str_)
     str_ = re.sub(r'"(\s*)(\}{|\}^{|\}_{)', r'\1\2', str_)
     str_ = re.sub(r'(\d)"(\s*)(\}{|\}^{|})', r'\1\2\3', str_)
     str_ = re.sub(r'([a-zA-Z])\.(\s*),(\s+")', r'\1."\2,\3', str_)
@@ -388,4 +436,4 @@ def parse_math_json_safe(text: str) -> dict:
             f"Cleaned text (first 300 chars): {cleaned[:300]}...",
             final_error.doc,
             final_error.pos,
-        ) from final_error
+        ) from final_error  
