@@ -8,7 +8,9 @@ from typing import Dict, Any
 from .python import validate_python
 from .javascript import  validate_javascript_advanced
 from .typescript import validate_typescript
-
+from .java import validate_java
+from .cpp import validate_cpp
+from .c import validate_c
 
 def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
     """
