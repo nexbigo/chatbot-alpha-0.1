@@ -95,6 +95,7 @@ function Message({ message, onRegenerated }) {
           message.content.split('\"').join('"')
         }
         const parsedContent = JSON.parse(message.content);
+
         return (
           <>
             {parsedContent && (
@@ -102,7 +103,7 @@ function Message({ message, onRegenerated }) {
                 <Section title="Problem">
                   <BlockMath math={parsedContent.problem} />
                   {/* <p className='math-problem'> */}
-                    {/* {parsedContent.problem} */}
+                  {/* {parsedContent.problem} */}
                   {/* </p> */}
                 </Section>
                 {/* 
@@ -118,20 +119,29 @@ function Message({ message, onRegenerated }) {
                   <Section title="Solution Steps">
                     {parsedContent.steps.map((s, i) => (
                       <div key={i} className="step">
-                        <span className="step-label">Step {i + 1}</span>
+                        {/* <span className="step-label">Step {i + 1}</span> */}
                         <BlockMath math={s} />
                       </div>
                     ))}
                   </Section>
                 )}
 
-                {parsedContent.final?.length > 0 && (
+                {/* {parsedContent.final?.length > 0 && (
                   <Section title="Final Answer" highlight>
                     {parsedContent.final.map((f, i) => (
                       <BlockMath key={i} math={f} />
                     ))}
                   </Section>
-                )}
+                )} */}
+
+                {
+                  parsedContent.final&&<Section title="Final Answer" highlight>
+                    <BlockMath math={parsedContent.final} />
+                    {/* <p className='math-problem'> */}
+                    {/* {parsedContent.problem} */}
+                    {/* </p> */}
+                  </Section>
+                }
               </>
             )}
           </>

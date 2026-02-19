@@ -24,6 +24,7 @@ class Qwen3MathModel(Qwen3BaseModel):
         try:
             query_check_result = await self.check_query(messages, user_query, attachments)
             query_check_result = json.loads(query_check_result)
+            print(query_check_result, "=============")
             if query_check_result.get('verdict') == "wrong":
                 return "Please select appropriate model for your query."
             
@@ -58,7 +59,7 @@ class Qwen3MathModel(Qwen3BaseModel):
             })
         except Exception as e:
             print("Error:", str(e))
-            return "I apologize, but I encountered an error: " + str(e)
+            return "I apologize, but I encountered an error1: " + str(e)
 
     async def check_query(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> str:
         try:
@@ -70,10 +71,11 @@ class Qwen3MathModel(Qwen3BaseModel):
                 temperature=0.7,
                 attachments=attachments
             )
+            result = await self.remove_think_tags(result)
             return result
         except Exception as e:
             print("Error:", str(e))
-            return "I apologize, but I encountered an error: " + str(e)
+            return "I apologize, but I encountered an error2: " + str(e)
 
     async def generate(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> str:
         try:
@@ -85,14 +87,21 @@ class Qwen3MathModel(Qwen3BaseModel):
                 temperature=0.7,
                 attachments=attachments
             )
+            result = await self.remove_think_tags(result)
             return result
         except Exception as e:
             print("Error:", str(e))
-            return "I apologize, but I encountered an error: " + str(e)
+            return "I apologize, but I encountered an error3: " + str(e)
         
     async def extract_math(self, text: str):
-        matches = re.findall(r'\$[^$]*\$', text)
-        return ' '.join(matches)
+        # Find all matches with text between $ symbols
+        matches = re.findall(r'\$([^$]+)\$', text)
+        
+        # Filter out any matches that are only a single character
+        filtered_matches = [match for match in matches if len(match) > 1]
+        
+        # Return the filtered matches joined by a space
+        return ' '.join(f'${match}$' for match in filtered_matches)
     
     async def remove_dollar_signs(self, text: str):
         result = text.replace('$', '')
@@ -106,3 +115,8 @@ class Qwen3MathModel(Qwen3BaseModel):
             "final": parsed["final"]
         }
         return result
+
+    async def remove_think_tags(self, text):
+        # Use regular expression to remove everything between <think></think> tags
+        cleaned_text = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL)
+        return cleaned_text
