@@ -94,6 +94,33 @@ class Qwen3BaseModel:
             return {"type": "image_url", "image_url": {"url": data_url}}
         return {"type": "image_url", "image_url": {"url": data_url}}
 
+    @staticmethod
+    def _attachment_to_content_part_for_omni(att: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """
+        Build one content part for an attachment (image/audio/video/document).
+        Reads file from path and returns OpenAI-style multimodal part (image_url with data URL).
+        """
+        path = att.get("path")
+        content_type = (att.get("content_type") or "").strip().lower() or "application/octet-stream"
+        if not path or not os.path.isfile(path):
+            return None
+        try:
+            with open(path, "rb") as f:
+                raw = f.read()
+            b64 = base64.standard_b64encode(raw).decode("ascii")
+            data_url = f"data:{content_type};base64,{b64}"
+        except Exception:
+            return None
+        if content_type.startswith("image/"):
+            return {"type": "image", "image_url": data_url}
+        if content_type.startswith("audio/"):
+            return {"type": "audio", "audio_url": data_url}
+        if content_type.startswith("video/"):
+            return {"type": "video", "video_url": data_url}
+        if content_type.startswith("document/"):
+            return {"type": "document", "document_url": data_url}
+        return {"type": "image", "image_url": data_url}
+
     async def call_qwen_api(
         self,
         api_url: str,
@@ -119,18 +146,44 @@ class Qwen3BaseModel:
             Response content (string). For JSON-style responses, returned as raw string for caller to parse.
         """
         user_content: Any
+        system_content: Any
         if attachments:
-            content_parts = [{"type": "text", "text": (user_prompt or "").strip() or "(No text)"}]
-            for att in attachments:
-                part = self._attachment_to_content_part(att)
-                if part:
-                    content_parts.append(part)
-            user_content = content_parts
-        else:
-            user_content = (user_prompt or "").strip()
 
+            if model == "Qwen2.5-Omni-3B":
+                system_content = [{
+                    "type": "text",
+                    "text": (system_prompt or "").strip() or "(No text)"
+                }]
+                content_parts = [{"type": "text", "text": (user_prompt or "").strip() or "(No text)"}]
+                for att in attachments:
+                    part = self._attachment_to_content_part_for_omni(att)
+                    if part:
+                        content_parts.append(part)
+                user_content = content_parts
+            else:
+                system_content = (system_prompt or "").strip()
+                content_parts = [{"type": "text", "text": (user_prompt or "").strip() or "(No text)"}]
+                for att in attachments:
+                    part = self._attachment_to_content_part(att)
+                    if part:
+                        content_parts.append(part)
+                user_content = content_parts
+        else:
+            print(f"Model: {model}")
+            if model == "Qwen2.5-Omni-3B":
+                user_content = [{
+                    "type": "text",
+                    "text": (user_prompt or "").strip() or "(No text)"
+                }]
+                system_content = [{
+                    "type": "text",
+                    "text": (system_prompt or "").strip() or "(No text)"
+                }]
+            elif model == "Qwen3-4B-GGUF":
+                user_content = (user_prompt or "").strip()
+                system_content = (system_prompt or "").strip()
         messages = [
-            {"role": "system", "content": system_prompt},
+            {"role": "system", "content": system_content},
             {"role": "user", "content": user_content},
         ]
         payload = {
@@ -146,7 +199,9 @@ class Qwen3BaseModel:
             async with aiohttp.ClientSession() as session:
                 async with session.post(api_url, headers=headers, data=json.dumps(payload)) as response:
                     response.raise_for_status()
+                    print(f"Qwen API response: {response}")
                     data = await response.json()
+                    print(f"Qwen API data: {data}")
 
             raw = data.get("choices", [{}])[0].get("message", {}).get("content")
             if raw is None:
