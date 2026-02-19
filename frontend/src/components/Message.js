@@ -100,21 +100,6 @@ function Message({ message, onRegenerated }) {
           <>
             {parsedContent && (
               <>
-                <Section title="Problem">
-                  <BlockMath math={parsedContent.problem} />
-                  {/* <p className='math-problem'> */}
-                  {/* {parsedContent.problem} */}
-                  {/* </p> */}
-                </Section>
-                {/* 
-                {parsedContent.formulas?.length > 0 && (
-                  <Section title="Formulas" centered>
-                    {parsedContent.formulas.map((f, i) => (
-                      <BlockMath key={i} math={f} />
-                    ))}
-                  </Section>
-                )} */}
-
                 {parsedContent.steps?.length > 0 && (
                   <Section title="Solution Steps">
                     {parsedContent.steps.map((s, i) => (
@@ -137,9 +122,6 @@ function Message({ message, onRegenerated }) {
                 {
                   parsedContent.final&&<Section title="Final Answer" highlight>
                     <BlockMath math={parsedContent.final} />
-                    {/* <p className='math-problem'> */}
-                    {/* {parsedContent.problem} */}
-                    {/* </p> */}
                   </Section>
                 }
               </>
