@@ -237,3 +237,63 @@
 2026-02-19 18:08:13 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=1998
 2026-02-19 18:08:13 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=95
 2026-02-19 18:08:13 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_8qz9lajb.wav
+2026-02-19 23:32:33 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-19 23:32:33 | INFO | chat.attachments | Saved attachment: filename=camerashutter.wav content_type=audio/wav size=104173 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_rbc6tdvi.wav
+2026-02-19 23:32:33 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2032
+2026-02-19 23:32:46 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=95
+2026-02-19 23:32:46 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_rbc6tdvi.wav
+2026-02-19 23:37:27 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-19 23:37:27 | INFO | chat.attachments | Saved attachment: filename=c1a0_sci_mumble.wav content_type=audio/wav size=70928 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_7e4y4303.wav
+2026-02-19 23:37:27 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2034
+2026-02-19 23:40:43 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=505
+2026-02-19 23:40:43 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_7e4y4303.wav
+2026-02-19 23:43:11 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-19 23:43:11 | INFO | chat.attachments | Saved attachment: filename=he_hunt1.wav content_type=audio/wav size=1570 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_6ezr2kww.wav
+2026-02-19 23:43:11 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2036
+2026-02-19 23:43:33 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=78
+2026-02-19 23:43:33 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_6ezr2kww.wav
+2026-02-19 23:47:31 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-19 23:47:31 | INFO | chat.attachments | Saved attachment: filename=Ring08.wav content_type=audio/wav size=995772 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_skt2s_sh.wav
+2026-02-19 23:47:31 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2038
+2026-02-19 23:51:18 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=455
+2026-02-19 23:51:18 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_skt2s_sh.wav
+2026-02-19 23:53:26 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-19 23:53:26 | INFO | chat.attachments | Saved attachment: filename=c0a0_tr_noeat.wav content_type=audio/wav size=265862 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_65xgn1cp.wav
+2026-02-19 23:53:26 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2040
+2026-02-19 23:57:05 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=353
+2026-02-19 23:57:05 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_65xgn1cp.wav
+2026-02-19 23:59:45 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-19 23:59:45 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_yav0f93g.png
+2026-02-19 23:59:45 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2042
+2026-02-20 00:01:22 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=95
+2026-02-20 00:01:22 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_yav0f93g.png
+2026-02-20 00:05:35 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-20 00:05:35 | INFO | chat.attachments | Saved attachment: filename=Math problem - 1.png content_type=image/png size=36213 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_heubn1id.png
+2026-02-20 00:05:35 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2044
+2026-02-20 00:10:36 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=31
+2026-02-20 00:10:36 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_heubn1id.png
+2026-02-20 00:13:03 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-20 00:13:03 | INFO | chat.attachments | Saved attachment: filename=c0a0_tr_noeat.wav content_type=audio/wav size=265862 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_jao1ggqo.wav
+2026-02-20 00:13:03 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2046
+2026-02-20 00:13:44 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=131
+2026-02-20 00:13:44 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_jao1ggqo.wav
+2026-02-20 00:14:48 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-20 00:14:48 | INFO | chat.attachments | Saved attachment: filename=635112265406470000i3H6JcZz.mp4 content_type=video/mp4 size=2646089 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_gott2dad.mp4
+2026-02-20 00:14:48 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2048
+2026-02-20 00:15:05 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=95
+2026-02-20 00:15:05 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_gott2dad.mp4
+2026-02-20 00:20:37 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-20 00:20:37 | INFO | chat.attachments | Saved attachment: filename=635112265406470000i3H6JcZz.mp4 content_type=video/mp4 size=2646089 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_6hsdmnn0.mp4
+2026-02-20 00:20:37 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2050
+2026-02-20 00:20:37 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=95
+2026-02-20 00:20:37 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_6hsdmnn0.mp4
+2026-02-20 00:23:30 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-20 00:23:30 | INFO | chat.attachments | Saved attachment: filename=635112265406470000i3H6JcZz.mp4 content_type=video/mp4 size=2646089 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_u8duxyy4.mp4
+2026-02-20 00:23:30 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2052
+2026-02-20 00:26:58 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=95
+2026-02-20 00:26:58 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_u8duxyy4.mp4
+2026-02-20 00:33:11 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=85dbc263-3f4d-44ca-b0b0-55caa87bf6d1
+2026-02-20 00:33:11 | INFO | chat.attachments | Saved attachment: filename=635112264471690000k2N4Pac6.mp4 content_type=video/mp4 size=1112437 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_cg67azo2.mp4
+2026-02-20 00:33:11 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2054
+2026-02-20 00:38:12 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=31
+2026-02-20 00:38:12 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_cg67azo2.mp4

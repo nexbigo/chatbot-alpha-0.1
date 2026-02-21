@@ -17,14 +17,15 @@ from validators.math_json_sanitizer import parse_math_json_safe
 class Qwen3MathModel(Qwen3BaseModel):
     def __init__(self, model_path: Optional[str] = None):
         super().__init__(model_path)
-        self.api_url = os.getenv("QWEN3_MATH_API_URL", "http://localhost:1234/v1/chat/completions")
-        self.api_check_url = os.getenv("QWEN3_MATH_API_CHECK_URL", "http://localhost:1234/v1/chat/completions")
+        self.api_url = os.getenv("QWEN3_MATH_API_URL", "http://localhost:1235/v1/math/generate")
+        self.api_check_url = os.getenv("QWEN3_MATH_API_CHECK_URL", "http://localhost:1235/v1/math/generate")
 
     async def solve(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None):
         try:
+            # user_query_check_prompt = MATH_GENERATION_PROMPT
+            # user_query_check_prompt = user_query_check_prompt.replace("{{$user_query$}}", user_query)
             query_check_result = await self.check_query(messages, user_query, attachments)
             query_check_result = json.loads(query_check_result)
-            print(query_check_result, "=============")
             if query_check_result.get('verdict') == "wrong":
                 return "Please select appropriate model for your query."
             
@@ -34,8 +35,8 @@ class Qwen3MathModel(Qwen3BaseModel):
             print("result", result)
             parsed_result = await self.parse_result(result)
             print("parsed_result", parsed_result)
-            maths_problem = await self.extract_math(parsed_result["problem"])
-            problem = await self.remove_dollar_signs(maths_problem)
+            # maths_problem = await self.extract_math(parsed_result["problem"])
+            # problem = await self.remove_dollar_signs(maths_problem)
             step_arr = []
             # final_result = []
             final_math = await self.extract_math(parsed_result["final"])
@@ -46,7 +47,7 @@ class Qwen3MathModel(Qwen3BaseModel):
                 step_arr.append(formatted_step)
             print("step_arr", step_arr)
             if final_result == "":
-                final_result = step_arr(len(step_arr) - 1)
+                final_result = step_arr[len(step_arr) - 1]
             # for value in parsed_result["final"]:
             #     item = await self.extract_math(value)
             #     formatted_step = await self.remove_dollar_signs(item)
@@ -71,6 +72,7 @@ class Qwen3MathModel(Qwen3BaseModel):
                 temperature=0.7,
                 attachments=attachments
             )
+            print("cleaning ......... ")
             result = await self.remove_think_tags(result)
             return result
         except Exception as e:
@@ -101,7 +103,8 @@ class Qwen3MathModel(Qwen3BaseModel):
         filtered_matches = [match for match in matches if len(match) > 1]
         
         # Return the filtered matches joined by a space
-        return ' '.join(f'${match}$' for match in filtered_matches)
+        # return ' '.join(f'${match}$' for match in filtered_matches)
+        return text
     
     async def remove_dollar_signs(self, text: str):
         result = text.replace('$', '')
@@ -110,7 +113,7 @@ class Qwen3MathModel(Qwen3BaseModel):
     async def parse_result(self, text: str):
         parsed = parse_math_json_safe(text)
         result = {
-            "problem": parsed["problem"],
+            # "problem": parsed["problem"],
             "steps": parsed["steps"],
             "final": parsed["final"]
         }
@@ -119,4 +122,5 @@ class Qwen3MathModel(Qwen3BaseModel):
     async def remove_think_tags(self, text):
         # Use regular expression to remove everything between <think></think> tags
         cleaned_text = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL)
+        cleaned_text = cleaned_text.replace('<|im_end|>', '')
         return cleaned_text

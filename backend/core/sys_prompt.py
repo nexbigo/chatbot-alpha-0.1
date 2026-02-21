@@ -110,14 +110,12 @@ OUTPUT FORMAT (MANDATORY):
 Return ONLY a valid JSON object in this exact structure:
 
 {
-  "problem": "LaTeX string",  
-  "steps": [{"text": "Explanation", "formula": "Latex Mathematical formula expression"}],
-  "final": "LaTeX string"
+  "steps": [{"text": "Explanation", "formula": "Latex Mathematical equation"}],
+  "final": "LaTeX Mathematical equation"
 }
 
 RULES:
 - ALL math MUST be valid LaTeX (KaTeX-compatible).
-- Include $.
 - DO NOT include markdown.
 - Each array item must be a standalone equation.
 - Use \\\\frac, \\\\sqrt, ^, _ properly.

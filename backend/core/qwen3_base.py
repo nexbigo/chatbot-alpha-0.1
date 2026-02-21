@@ -102,6 +102,10 @@ class Qwen3BaseModel:
         """
         path = att.get("path")
         content_type = (att.get("content_type") or "").strip().lower() or "application/octet-stream"
+
+        print(f"Content type: {content_type}")
+        print(f"Path: {path}")
+
         if not path or not os.path.isfile(path):
             return None
         try:
@@ -116,7 +120,7 @@ class Qwen3BaseModel:
         if content_type.startswith("audio/"):
             return {"type": "audio", "audio_url": data_url}
         if content_type.startswith("video/"):
-            return {"type": "video", "video_url": data_url}
+            return {"type": "video", "video": path}
         if content_type.startswith("document/"):
             return {"type": "document", "document_url": data_url}
         return {"type": "image", "image_url": data_url}
@@ -196,14 +200,14 @@ class Qwen3BaseModel:
         headers = {"Content-Type": "application/json"}
 
         try:
-            async with aiohttp.ClientSession() as session:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=None)) as session:
                 async with session.post(api_url, headers=headers, data=json.dumps(payload)) as response:
                     response.raise_for_status()
-                    print(f"Qwen API response: {response}")
                     data = await response.json()
-                    print(f"Qwen API data: {data}")
 
             raw = data.get("choices", [{}])[0].get("message", {}).get("content")
+            print(f"Qwen API raw: {raw}")
+
             if raw is None:
                 raise ValueError("No content in Qwen response")
             if isinstance(raw, list):
@@ -221,6 +225,7 @@ class Qwen3BaseModel:
                 if clean_raw.endswith("```"):
                     clean_raw = clean_raw[:-3].strip()
 
+            print(f"Qwen API clean raw: {clean_raw}")
             return clean_raw
 
         except aiohttp.ClientResponseError as e:

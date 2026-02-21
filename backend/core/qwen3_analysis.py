@@ -13,7 +13,7 @@ class Qwen3AnalysisModel(Qwen3BaseModel):
     def __init__(self, model_path: Optional[str] = None):
         super().__init__(model_path)
         self.model_path = "Qwen2.5-Omni-3B"
-        self.api_url = os.getenv("QWEN3_ANALYSIS_API_URL", "http://localhost:1235/v1/chat/generate")
+        self.api_url = os.getenv("QWEN3_ANALYSIS_API_URL", "http://localhost:1235/v1/omni/generate")
 
     async def solve(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> str:
         try:
