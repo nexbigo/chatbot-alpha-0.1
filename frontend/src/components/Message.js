@@ -144,7 +144,7 @@ function Message({ message, onRegenerated }) {
                   {parsedContent.map((c, i) => (
                     <div key={i} className="rag-chunk">
                       <div className="rag-chunk-content">{c.content}</div>
-                      <div className="rag-chunk-meta">
+                      {/* <div className="rag-chunk-meta">
                         {c.score != null && (
                           <span className="rag-meta-item rag-score">
                             Score: {(typeof c.score === 'number' ? c.score : parseFloat(c.score) || 0).toFixed(3)}
@@ -160,7 +160,7 @@ function Message({ message, onRegenerated }) {
                             Chunk #{c.chunk_index ?? c.chunk_id ?? i + 1}
                           </span>
                         )}
-                      </div>
+                      </div> */}
                     </div>
                   ))}
                 </div>
