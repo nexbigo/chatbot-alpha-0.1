@@ -15,8 +15,8 @@ import re
 class Qwen3MedicalModel(Qwen3BaseModel):
     def __init__(self, model_path: Optional[str] = None):
         super().__init__(model_path)
-        self.api_url = os.getenv("QWEN3_MEDICAL_API_URL", "http://localhost:1234/v1/chat/completions")
-        self.api_check_url = os.getenv("QWEN3_MEDICAL_API_CHECK_URL", "http://localhost:1234/v1/chat/completions")
+        self.model_path = 'Qwen2.5-7B-Instruct-1M'
+        self.api_url = os.getenv("QWEN3_MEDICAL_API_URL", "http://localhost:1235/v1/instruct/generate")
 
     async def solve(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None):
         try:
@@ -44,6 +44,7 @@ class Qwen3MedicalModel(Qwen3BaseModel):
                 temperature=0.7,
                 attachments=attachments
             )
+            result = await self.remove_think_tags(result)
             return result
         except Exception as e:
             print("Error:", str(e))
@@ -59,8 +60,14 @@ class Qwen3MedicalModel(Qwen3BaseModel):
                 temperature=0.7,
                 attachments=attachments
             )
+            result = await self.remove_think_tags(result)
             return result
         except Exception as e:
             print("Error:", str(e))
             return "I apologize, but I encountered an error: " + str(e)
         
+    async def remove_think_tags(self, text):
+        # Use regular expression to remove everything between <think></think> tags
+        cleaned_text = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL)
+        cleaned_text = cleaned_text.replace('<|im_end|>', '')
+        return cleaned_text

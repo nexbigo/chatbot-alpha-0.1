@@ -140,7 +140,7 @@ function Message({ message, onRegenerated }) {
           <>
             {parsedContent && (
               <>
-                <Section title="RAG Context">
+                <div title="RAG Context">
                   {parsedContent.map((c, i) => (
                     <div key={i} className="rag-chunk">
                       <div className="rag-chunk-content">{c.content}</div>
@@ -163,7 +163,7 @@ function Message({ message, onRegenerated }) {
                       </div>
                     </div>
                   ))}
-                </Section>
+                </div>
               </>
             )}
           </>

@@ -113,7 +113,7 @@
 
 .section.highlight {
   background: #f0f9ff;
-  border-left: 4px solid #2563eb;
+  /* border-left: 4px solid #2563eb; */
   padding: 12px;
   border-radius: 8px;
 }
@@ -173,10 +173,10 @@ span.base * {
 .rag-chunk {
   padding: 12px 16px;
   margin-bottom: 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  border-left: 4px solid #3b82f6;
+  /* background: #f8fafc; */
+  /* border: 1px solid #e2e8f0; */
+  /* border-radius: 8px; */
+  /* border-left: 4px solid #3b82f6; */
 }
 
 .rag-chunk:last-child {

@@ -17,8 +17,8 @@ from validators.json_paser import safe_llm_json_parse
 class Qwen3SoftwareModel(Qwen3BaseModel):
     def __init__(self):
         super().__init__()
+        self.model_path = 'Qwen2.5-Coder-7B-Instruct'
         self.api_url = os.getenv("QWEN3_SOFTWARE_API_URL", "http://localhost:1235/v1/coder/generate")
-        self.api_check_url = os.getenv("QWEN3_SOFTWARE_API_CHECK_URL", "http://localhost:1235/v1/coder/generate")
         
     async def handle_query(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> str:
 

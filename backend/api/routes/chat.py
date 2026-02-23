@@ -41,7 +41,7 @@ ALLOWED_VIDEO = {"video/mp4", "video/webm", "video/quicktime"}
 ALLOWED_AUDIO = {"audio/mpeg", "audio/wav", "audio/ogg", "audio/webm", "audio/mp4"}
 ALLOWED_DOCS = {"application/pdf", "text/plain", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 ALLOWED_TYPES = ALLOWED_IMAGE | ALLOWED_VIDEO | ALLOWED_AUDIO | ALLOWED_DOCS
-MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB per file
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB per file
 
 class ChatRequest(BaseModel):
     message: str

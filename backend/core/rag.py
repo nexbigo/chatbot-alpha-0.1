@@ -52,7 +52,7 @@ class RAGEngine:
             loop = asyncio.get_event_loop()
             response = await loop.run_in_executor(
                 None,
-                lambda: requests.post(url, json=payload, timeout=self.timeout),
+                lambda: requests.post(url, json=payload, timeout=300),
             )
             response.raise_for_status()
             data = response.json()

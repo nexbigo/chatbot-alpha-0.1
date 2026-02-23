@@ -17,21 +17,23 @@ from validators.math_json_sanitizer import parse_math_json_safe
 class Qwen3MathModel(Qwen3BaseModel):
     def __init__(self, model_path: Optional[str] = None):
         super().__init__(model_path)
+        self.model_path = 'Qwen3-4B-MATH-MARL-structure'
         self.api_url = os.getenv("QWEN3_MATH_API_URL", "http://localhost:1235/v1/math/generate")
-        self.api_check_url = os.getenv("QWEN3_MATH_API_CHECK_URL", "http://localhost:1235/v1/math/generate")
 
     async def solve(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None):
         try:
-            # user_query_check_prompt = MATH_GENERATION_PROMPT
-            # user_query_check_prompt = user_query_check_prompt.replace("{{$user_query$}}", user_query)
-            query_check_result = await self.check_query(messages, user_query, attachments)
+            query_check_result = await self.check_query(
+                messages,
+                user_query,
+                attachments
+            )
             query_check_result = json.loads(query_check_result)
             if query_check_result.get('verdict') == "wrong":
                 return "Please select appropriate model for your query."
             
             result = await self.generate(messages, user_query, attachments)
-            if result == "<<<RAG_ENGINE>>>":
-                return result
+            if "<<<RAG_ENGINE>>>" in result:
+                return "<<<RAG_ENGINE>>>"
             print("result", result)
             parsed_result = await self.parse_result(result)
             print("parsed_result", parsed_result)

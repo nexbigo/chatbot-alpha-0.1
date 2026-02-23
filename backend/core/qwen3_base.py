@@ -91,8 +91,8 @@ class Qwen3BaseModel:
         except Exception:
             return None
         if content_type.startswith("image/"):
-            return {"type": "image_url", "image_url": {"url": data_url}}
-        return {"type": "image_url", "image_url": {"url": data_url}}
+            return {"type": "image", "image": data_url}
+        return {"type": "image", "image": data_url}
 
     @staticmethod
     def _attachment_to_content_part_for_omni(att: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -123,7 +123,6 @@ class Qwen3BaseModel:
             return {"type": "video", "video": path}
         if content_type.startswith("document/"):
             return {"type": "document", "document_url": data_url}
-        return {"type": "image", "image_url": data_url}
 
     async def call_qwen_api(
         self,
@@ -149,43 +148,73 @@ class Qwen3BaseModel:
         Returns:
             Response content (string). For JSON-style responses, returned as raw string for caller to parse.
         """
-        user_content: Any
+        user_content: Any = []
         system_content: Any
         if attachments:
-
             if model == "Qwen2.5-Omni-3B":
-                system_content = [{
-                    "type": "text",
-                    "text": (system_prompt or "").strip() or "(No text)"
-                }]
-                content_parts = [{"type": "text", "text": (user_prompt or "").strip() or "(No text)"}]
+                # content_parts = [{"type": "text", "text": (user_prompt or "").strip() or "(No text)"}]
+                content_parts = []
                 for att in attachments:
                     part = self._attachment_to_content_part_for_omni(att)
                     if part:
                         content_parts.append(part)
                 user_content = content_parts
-            else:
-                system_content = (system_prompt or "").strip()
-                content_parts = [{"type": "text", "text": (user_prompt or "").strip() or "(No text)"}]
+                system_content = [{
+                    "type": "text",
+                    "text": (system_prompt or "").strip() or "(No text)"
+                }]
+                user_content.append({
+                    "type": "text",
+                    "text": "Transcribe this audio to text."
+                })
+            elif model == "Qwen3-4B-Vision":
+                # content_parts = [{"type": "text", "text": (user_prompt or "").strip() or "(No text)"}]
+                content_parts = []
                 for att in attachments:
                     part = self._attachment_to_content_part(att)
                     if part:
                         content_parts.append(part)
                 user_content = content_parts
-        else:
-            print(f"Model: {model}")
-            if model == "Qwen2.5-Omni-3B":
-                user_content = [{
-                    "type": "text",
-                    "text": (user_prompt or "").strip() or "(No text)"
-                }]
                 system_content = [{
                     "type": "text",
                     "text": (system_prompt or "").strip() or "(No text)"
                 }]
-            elif model == "Qwen3-4B-GGUF":
+            else:
+                # content_parts = [{"type": "text", "text": (user_prompt or "").strip() or "(No text)"}]
+                content_parts = []
+                for att in attachments:
+                    part = self._attachment_to_content_part(att)
+                    if part:
+                        content_parts.append(part)
+                user_content = content_parts
+                system_content = [{
+                    "type": "text",
+                    "text": (system_prompt or "").strip() or "(No text)"
+                }]
+
+        else:
+            if model == "Qwen2.5-Omni-3B":
+                system_content = [{
+                    "type": "text",
+                    "text": (system_prompt or "").strip() or "(No text)"
+                }]
+                user_content.append({
+                    "type": "text",
+                    "text": (user_prompt or "").strip() or "(No text)"
+                })
+            elif model == "Qwen3-4B-Vision":
+                system_content = [{
+                    "type": "text",
+                    "text": (system_prompt or "").strip() or "(No text)"
+                }]
+                user_content.append({
+                    "type": "text",
+                    "text": (user_prompt or "").strip() or "(No text)"
+                })
+            else:
                 user_content = (user_prompt or "").strip()
                 system_content = (system_prompt or "").strip()
+
         messages = [
             {"role": "system", "content": system_content},
             {"role": "user", "content": user_content},

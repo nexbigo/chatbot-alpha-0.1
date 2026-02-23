@@ -48,22 +48,42 @@ class LLMRouter:
             effective_query = effective_query + "\n\n[User attached: " + ", ".join(parts) + "]"
         try:
             if model_id == "qwen3-software":
-                return await self._handle_qwen3_software(messages, effective_query, attachments)
+                if attachments:
+                    effective_query = await self._handle_qwen3_analysis(messages, effective_query, attachments)
+                    return await self._handle_qwen3_software(messages, effective_query.get("content"))
+                return await self._handle_qwen3_software(messages, effective_query)
 
             if model_id == "qwen3-math":
-                return await self._handle_qwen3_math(messages, effective_query, attachments)
+                if attachments:
+                    effective_query = await self._handle_qwen3_analysis(messages, effective_query, attachments)
+                    return await self._handle_qwen3_math(messages, effective_query.get("content"))
+                return await self._handle_qwen3_math(messages, effective_query)
 
             elif model_id == "qwen3-rag":
-                return await self._handle_qwen3_rag(messages, effective_query, attachments)
+                if attachments:
+                    effective_query = await self._handle_qwen3_analysis(messages, effective_query, attachments)
+                    return await self._handle_qwen3_rag(messages, effective_query.get("content"))
+                return await self._handle_qwen3_rag(messages, effective_query)
 
             elif model_id == "qwen3-analysis":
                 return await self._handle_qwen3_analysis(messages, effective_query, attachments)
 
             elif model_id == "qwen3-medical":
-                return await self._handle_qwen3_medical(messages, effective_query, attachments)
+                response = None
+                if attachments:
+                    effective_query = await self._handle_qwen3_analysis(messages, effective_query, attachments)
+                    response = await self._handle_qwen3_medical(messages, effective_query.get("content"))
+                else:
+                    response = await self._handle_qwen3_medical(messages, effective_query)
+
+                print("response ==== >", response)
+                return await self._handle_qwen3_rag(messages, json.dumps(response))
 
             elif model_id == "qwen3-choice":
-                return await self._handle_qwen3_choice(messages, effective_query, attachments)
+                if attachments:
+                    effective_query = await self._handle_qwen3_analysis(messages, effective_query, attachments)
+                    return await self._handle_qwen3_choice(messages, effective_query.get("content"))
+                return await self._handle_qwen3_choice(messages, effective_query)
 
             else:
                 return await self._handle_general_filter(model_id, messages, effective_query, session_id)
@@ -94,6 +114,7 @@ class LLMRouter:
         """Handle Qwen3 software model"""
 
         response = await self.qwen3_math.solve(messages, user_query, attachments)
+        print("response", response)
         if response == "<<<RAG_ENGINE>>>":
             # we should add retry the generation later
             # user originally asked for concepts, explanations, or any other non-code related questions
@@ -148,18 +169,18 @@ class LLMRouter:
         """Handle Qwen3 medical model"""
 
         response = await self.qwen3_medical.solve(messages, user_query, attachments)
-        if response == "<<<RAG_ENGINE>>>":
-            # we should add retry the generation later
-            # user originally asked for concepts, explanations, or any other non-code related questions
-            rag_response = await self._handle_qwen3_rag(messages, user_query, attachments)
-            return rag_response
+        # if response == "<<<RAG_ENGINE>>>":
+        #     # we should add retry the generation later
+        #     # user originally asked for concepts, explanations, or any other non-code related questions
+        #     rag_response = await self._handle_qwen3_rag(messages, user_query, attachments)
+        #     return rag_response
         
-        print("returning response", response)
-        return {
-            "content": response,
-            "model": "qwen3-medical",
-            "source": "local"
-        }
+        return response
+        # return {
+        #     "content": response,
+        #     "model": "qwen3-medical",
+        #     "source": "local"
+        # }
 
     async def _handle_qwen3_choice(self, messages: List[Dict], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
         """Handle Qwen3 choice model"""
