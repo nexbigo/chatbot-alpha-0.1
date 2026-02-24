@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 
 from database.db import get_db
-from database.models import User
+from database.models import User, GUEST_TOKEN_LIMIT
 from core.auth import (
     hash_password,
     verify_password,
@@ -49,8 +49,12 @@ class UserInfo(BaseModel):
     position: Optional[str]
     subscription_plan: Optional[str]
     subscription_started_at: Optional[str] = None
+    subscription_ends_at: Optional[str] = None
     is_guest: bool
+    # Token usage information for the current period
     tokens_used: Optional[int] = None
+    token_limit: Optional[int] = None
+    tokens_remaining: Optional[int] = None
     last_login_at: Optional[str] = None
 
 
@@ -63,7 +67,29 @@ class SubscribeResponse(BaseModel):
     user: UserInfo
 
 
+class SubscribeRequest(BaseModel):
+    plan_id: str
+
+
+def _user_token_limit(u: User) -> int:
+    """Return token cap based on user plan (same rules as chat/admin)."""
+    plan = (u.subscription_plan or "").lower() if getattr(u, "subscription_plan", None) else ""
+    if u.is_guest or plan in ("", "free"):
+        return GUEST_TOKEN_LIMIT
+    if plan == "month_1":
+        return 3000
+    if plan == "month_3":
+        return 10000
+    if plan == "month_6":
+        return 22000
+    if plan == "year_1":
+        return 45000
+    return GUEST_TOKEN_LIMIT
+
+
 def _user_to_info(u: User) -> dict:
+    limit_tokens = _user_token_limit(u)
+    used_tokens = u.tokens_used or 0
     return {
         "id": u.id,
         "email": u.email,
@@ -71,8 +97,11 @@ def _user_to_info(u: User) -> dict:
         "position": u.position,
         "subscription_plan": u.subscription_plan,
         "is_guest": u.is_guest,
-        "tokens_used": u.tokens_used if u.is_guest or (u.subscription_plan or "").lower() in ("", "free") else None,
+        "tokens_used": used_tokens,
+        "token_limit": limit_tokens,
+        "tokens_remaining": max(0, limit_tokens - used_tokens),
         "subscription_started_at": u.subscription_started_at.isoformat() if getattr(u, "subscription_started_at", None) else None,
+        "subscription_ends_at": u.subscription_ends_at.isoformat() if getattr(u, "subscription_ends_at", None) else None,
         "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
     }
 
@@ -159,17 +188,7 @@ async def me(
     user: User = Depends(get_current_user_optional),
 ):
     """Return current user (signed-in or guest)."""
-    return UserInfo(
-        id=user.id,
-        email=user.email,
-        name=user.name,
-        position=user.position,
-        subscription_plan=user.subscription_plan,
-        is_guest=user.is_guest,
-        tokens_used=user.tokens_used if user.is_guest or (user.subscription_plan or "").lower() in ("", "free") else None,
-        subscription_started_at=user.subscription_started_at.isoformat() if getattr(user, "subscription_started_at", None) else None,
-        last_login_at=user.last_login_at.isoformat() if user.last_login_at else None,
-    )
+    return UserInfo(**_user_to_info(user))
 
 
 @router.post("/api-key", response_model=ApiKeyResponse)
@@ -190,19 +209,45 @@ async def create_api_key(
 
 @router.post("/subscribe", response_model=SubscribeResponse)
 async def subscribe(
+    body: SubscribeRequest,
     user: User = Depends(get_current_user_signed_in),
     db: Session = Depends(get_db),
 ):
     """
-    Upgrade the signed-in user to a subscribed plan.
+    Upgrade or change the signed-in user's subscription plan.
     In production, this would be called after successful payment.
     """
-    if (user.subscription_plan or "").lower() not in ("", "free"):
-        # Already subscribed
-        return SubscribeResponse(user=_user_to_info(user))
+    plan_id = (body.plan_id or "").strip()
+    plan_months_map = {
+        "month_1": 1,
+        "month_3": 3,
+        "month_6": 6,
+        "year_1": 12,
+    }
+    if plan_id not in plan_months_map:
+        raise HTTPException(status_code=400, detail="Invalid subscription plan")
 
-    user.subscription_plan = "premium"
-    user.subscription_started_at = datetime.utcnow()
+    now = datetime.utcnow()
+
+    # Helper to add months to a datetime (approx, month-based)
+    def _add_months(dt: datetime, months: int) -> datetime:
+        year = dt.year
+        month = dt.month + months
+        day = dt.day
+        year += (month - 1) // 12
+        month = ((month - 1) % 12) + 1
+        # clamp day to last day of target month
+        from calendar import monthrange
+
+        last_day = monthrange(year, month)[1]
+        day = min(day, last_day)
+        return dt.replace(year=year, month=month, day=day)
+
+    user.subscription_plan = plan_id
+    user.subscription_started_at = now
+    user.subscription_ends_at = _add_months(now, plan_months_map[plan_id])
+    # Reset token usage for the new subscription period
+    user.tokens_used = 0
     db.commit()
     db.refresh(user)
     return SubscribeResponse(user=_user_to_info(user))

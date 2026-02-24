@@ -91,3 +91,47 @@
   cursor: not-allowed;
 }
 
+.subscription-plans-title {
+  margin: 18px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.subscription-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.subscription-plan-card {
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  padding: 12px 12px 14px;
+  background: #f9fafb;
+}
+
+.subscription-plan-card.current {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.4);
+}
+
+.subscription-plan-card h3 {
+  margin: 0 0 4px 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.subscription-plan-price {
+  margin: 0 0 4px 0;
+  font-size: 0.9rem;
+  color: #111827;
+}
+
+.subscription-plan-meta {
+  margin: 0 0 8px 0;
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+

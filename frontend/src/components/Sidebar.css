@@ -1,5 +1,6 @@
 .sidebar {
-  width: 280px;
+  position: relative;
+  flex-shrink: 0;
   background-color: #f8f9fa;
   border-right: 1px solid #e0e0e0;
   display: flex;
@@ -80,6 +81,48 @@
 .sidebar-content {
   flex: 1;
   overflow-y: auto;
+}
+
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 101;
+}
+
+.sidebar-resizer::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 25%;
+  width: 2px;
+  height: 50%;
+  background: #e5e7eb;
+  border-radius: 9999px;
+}
+
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 101;
+}
+
+.sidebar-resizer::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 25%;
+  width: 2px;
+  height: 50%;
+  background: #e5e7eb;
+  border-radius: 9999px;
 }
 
 .sessions-list {

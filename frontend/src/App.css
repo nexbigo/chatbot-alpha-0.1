@@ -94,6 +94,14 @@
   background: #eff6ff;
 }
 
+.header-plan-badge {
+  padding: 4px 8px;
+  border-radius: 9999px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 0.75rem;
+}
+
 .sidebar-toggle {
   background: none;
   border: none;

@@ -54,6 +54,7 @@ class UserListItem(BaseModel):
     is_guest: bool
     subscription_plan: Optional[str]
     subscription_started_at: Optional[str]
+    subscription_ends_at: Optional[str]
     tokens_used: int
     tokens_remaining: Optional[int]  # for guest: GUEST_TOKEN_LIMIT - tokens_used
     last_login_at: Optional[str]
@@ -92,6 +93,22 @@ class ConversationSearchHit(BaseModel):
     role: str
     snippet: str
     created_at: str
+
+
+def _user_token_limit(u: User) -> int:
+    """Return token cap based on user plan."""
+    plan = (u.subscription_plan or "").lower()
+    if u.is_guest or plan in ("", "free"):
+        return GUEST_TOKEN_LIMIT
+    if plan == "month_1":
+        return 3000
+    if plan == "month_3":
+        return 10000
+    if plan == "month_6":
+        return 22000
+    if plan == "year_1":
+        return 45000
+    return GUEST_TOKEN_LIMIT
 
 
 def _inject_new_token(response: Response, admin: Admin) -> None:
@@ -337,8 +354,9 @@ async def list_users(
     out = []
     for u in users:
         session_count = db.query(DBSession).filter(DBSession.user_id == u.id).count()
-        is_limited = u.is_guest or (u.subscription_plan or "").lower() in ("", "free")
-        tokens_remaining = (GUEST_TOKEN_LIMIT - (u.tokens_used or 0)) if is_limited else None
+        limit_tokens = _user_token_limit(u)
+        tokens_used = u.tokens_used or 0
+        tokens_remaining = max(0, limit_tokens - tokens_used)
         out.append(
             UserListItem(
                 id=u.id,
@@ -347,7 +365,8 @@ async def list_users(
                 is_guest=u.is_guest,
                 subscription_plan=u.subscription_plan,
                 subscription_started_at=u.subscription_started_at.isoformat() if u.subscription_started_at else None,
-                tokens_used=u.tokens_used or 0,
+                subscription_ends_at=u.subscription_ends_at.isoformat() if getattr(u, "subscription_ends_at", None) else None,
+                tokens_used=tokens_used,
                 tokens_remaining=tokens_remaining,
                 last_login_at=u.last_login_at.isoformat() if u.last_login_at else None,
                 created_at=u.created_at.isoformat() if u.created_at else "",
@@ -398,9 +417,8 @@ async def user_detail(
     reactions_summary = [{"reaction_type": r, "count": c} for r, c in rq]
 
     tokens_used = user.tokens_used or 0
-    # Limited users (guest or free plan) share the same token cap
-    is_limited = user.is_guest or (user.subscription_plan or "").lower() in ("", "free")
-    tokens_remaining = (GUEST_TOKEN_LIMIT - tokens_used) if is_limited else None
+    limit_tokens = _user_token_limit(user)
+    tokens_remaining = max(0, limit_tokens - tokens_used)
 
     return UserDetailResponse(
         user={
@@ -410,12 +428,13 @@ async def user_detail(
             "is_guest": user.is_guest,
             "subscription_plan": user.subscription_plan,
             "subscription_started_at": user.subscription_started_at.isoformat() if user.subscription_started_at else None,
+            "subscription_ends_at": user.subscription_ends_at.isoformat() if getattr(user, "subscription_ends_at", None) else None,
             "last_login_at": user.last_login_at.isoformat() if user.last_login_at else None,
             "created_at": user.created_at.isoformat() if user.created_at else None,
         },
         sessions=sessions_data,
         reactions_summary=reactions_summary,
-        token_limit=GUEST_TOKEN_LIMIT if is_limited else -1,
+        token_limit=limit_tokens,
         tokens_used=tokens_used,
         tokens_remaining=tokens_remaining,
     )

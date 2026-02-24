@@ -37,10 +37,20 @@ memory_orchestrator = MemoryOrchestrator()
 llm_router = LLMRouter()
 
 
-def _is_limited_user(user: User) -> bool:
-  """Return True if user has a token cap (guest or free plan)."""
-  plan = (user.subscription_plan or "").lower() if getattr(user, "subscription_plan", None) else ""
-  return user.is_guest or plan in ("", "free")
+def _get_token_limit(user: User) -> int:
+    """Return token cap based on user plan."""
+    plan = (user.subscription_plan or "").lower() if getattr(user, "subscription_plan", None) else ""
+    if user.is_guest or plan in ("", "free"):
+        return GUEST_TOKEN_LIMIT
+    if plan == "month_1":
+        return 3000
+    if plan == "month_3":
+        return 10000
+    if plan == "month_6":
+        return 22000
+    if plan == "year_1":
+        return 45000
+    return GUEST_TOKEN_LIMIT
 
 # Allowed attachment types (MIME type prefixes and extensions)
 ALLOWED_IMAGE = {"image/jpeg", "image/png", "image/gif", "image/webp"}
@@ -214,11 +224,12 @@ async def chat(
                 status_code=429,
                 detail="Too many requests. Please slow down.",
             )
-        # Token limit for guests and free-plan signed users
-        if _is_limited_user(current_user) and (current_user.tokens_used or 0) >= GUEST_TOKEN_LIMIT:
+        # Token limit per plan
+        limit_tokens = _get_token_limit(current_user)
+        if (current_user.tokens_used or 0) >= limit_tokens:
             raise HTTPException(
                 status_code=402,
-                detail=f"Token limit reached for your current plan ({GUEST_TOKEN_LIMIT}). Upgrade subscription for more.",
+                detail="Token limit reached for your current plan. Please renew or upgrade your subscription.",
             )
         # Get or create session
         if request.session_id:
@@ -293,10 +304,9 @@ async def chat(
         print("Storing assistant message done")
 
 
-        # Increment token usage for limited users (guest and free-plan signed)
-        if _is_limited_user(current_user):
-            current_user.tokens_used = (current_user.tokens_used or 0) + 1
-            db.commit()
+        # Increment token usage for all plans (guest + subscriptions)
+        current_user.tokens_used = (current_user.tokens_used or 0) + 1
+        db.commit()
 
         print("Adding message to memory")
         # Update memory
@@ -349,10 +359,11 @@ async def chat_upload(
             {"user_id": current_user.id},
         )
         raise HTTPException(status_code=429, detail="Too many requests. Please slow down.")
-    if _is_limited_user(current_user) and (current_user.tokens_used or 0) >= GUEST_TOKEN_LIMIT:
+    limit_tokens = _get_token_limit(current_user)
+    if (current_user.tokens_used or 0) >= limit_tokens:
         raise HTTPException(
             status_code=402,
-            detail=f"Token limit reached for your current plan ({GUEST_TOKEN_LIMIT}). Upgrade subscription for more.",
+            detail="Token limit reached for your current plan. Please renew or upgrade your subscription.",
         )
 
     logger.info("Chat upload: message_len=%s file_count=%s model_id=%s session_id=%s", len(message or ""), len(files or []), model_id, session_id)
@@ -440,9 +451,8 @@ async def chat_upload(
         db.commit()
         db.refresh(assistant_message)
 
-        if _is_limited_user(current_user):
-            current_user.tokens_used = (current_user.tokens_used or 0) + 1
-            db.commit()
+        current_user.tokens_used = (current_user.tokens_used or 0) + 1
+        db.commit()
 
         memory_orchestrator.add_message(session.id, "user", message)
         memory_orchestrator.add_message(

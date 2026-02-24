@@ -51,8 +51,9 @@ class User(Base):
     is_guest = Column(Boolean, default=False, nullable=False)
     guest_id = Column(String(64), nullable=True, unique=True, index=True)  # client-provided UUID for guest
     api_key_hash = Column(String(255), nullable=True)  # hashed API key for programmatic access
-    tokens_used = Column(Integer, default=0, nullable=False)  # guest AI token usage count
+    tokens_used = Column(Integer, default=0, nullable=False)  # token usage count (guest + plans)
     subscription_started_at = Column(DateTime, nullable=True)  # when user upgraded to paid plan
+    subscription_ends_at = Column(DateTime, nullable=True)  # when current subscription period ends
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -274,24 +275,31 @@ def _migrate_users_and_user_id(engine):
 
 
 def _migrate_admin_and_suspicious(engine):
-    """Add subscription_started_at to users; ensure admins and suspicious_reports exist."""
+    """Add subscription_started_at / subscription_ends_at to users; ensure admins and suspicious_reports exist."""
     from sqlalchemy import text
     try:
         with engine.connect() as conn:
             if "postgresql" in str(engine.url):
                 r = conn.execute(text(
                     "SELECT column_name FROM information_schema.columns "
-                    "WHERE table_name='users' AND column_name='subscription_started_at'"
+                    "WHERE table_name='users' AND column_name IN ('subscription_started_at','subscription_ends_at')"
                 ))
-                if r.fetchone() is None:
+                existing = {row[0] for row in r}
+                if "subscription_started_at" not in existing:
                     conn.execute(text(
                         "ALTER TABLE users ADD COLUMN subscription_started_at TIMESTAMP"
+                    ))
+                if "subscription_ends_at" not in existing:
+                    conn.execute(text(
+                        "ALTER TABLE users ADD COLUMN subscription_ends_at TIMESTAMP"
                     ))
             elif "sqlite" in str(engine.url):
                 r = conn.execute(text("PRAGMA table_info(users)"))
                 existing = {row[1] for row in r}
                 if "subscription_started_at" not in existing:
                     conn.execute(text("ALTER TABLE users ADD COLUMN subscription_started_at DATETIME"))
+                if "subscription_ends_at" not in existing:
+                    conn.execute(text("ALTER TABLE users ADD COLUMN subscription_ends_at DATETIME"))
             conn.commit()
     except Exception:
         pass

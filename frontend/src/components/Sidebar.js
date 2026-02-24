@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './Sidebar.css';
 import { FiMessageSquare, FiPlus, FiX, FiTrash2 } from 'react-icons/fi';
 import { format } from 'date-fns';
@@ -6,10 +6,53 @@ import { getSessions, deleteSession } from '../services/api';
 
 function Sidebar({ sessions, currentSessionId, onSessionSelect, onNewChat, onSessionsUpdate, isOpen, onToggle }) {
   const [localSessions, setLocalSessions] = useState(sessions);
+  const [width, setWidth] = useState(280);
+  const isResizingRef = useRef(false);
 
   useEffect(() => {
     setLocalSessions(sessions);
   }, [sessions]);
+
+  useEffect(() => {
+    // Load saved width
+    try {
+      const raw = localStorage.getItem('chatbot_sidebar_width');
+      const parsed = raw ? parseInt(raw, 10) : NaN;
+      if (!Number.isNaN(parsed) && parsed >= 200 && parsed <= 480) {
+        setWidth(parsed);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!isResizingRef.current) return;
+      const newWidth = Math.min(480, Math.max(200, e.clientX));
+      setWidth(newWidth);
+    };
+    const handleMouseUp = () => {
+      if (!isResizingRef.current) return;
+      isResizingRef.current = false;
+      try {
+        localStorage.setItem('chatbot_sidebar_width', String(width));
+      } catch {
+        // ignore
+      }
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [width]);
+
+  const startResize = (e) => {
+    e.preventDefault();
+    isResizingRef.current = true;
+  };
 
   const handleDeleteSession = async (sessionId, e) => {
     e.stopPropagation();
@@ -26,7 +69,10 @@ function Sidebar({ sessions, currentSessionId, onSessionSelect, onNewChat, onSes
   return (
     <>
       {isOpen && <div className="sidebar-overlay" onClick={onToggle} />}
-      <div className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
+      <div
+        className={`sidebar ${isOpen ? 'open' : 'closed'}`}
+        style={isOpen ? { width: `${width}px` } : {}}
+      >
         <div className="sidebar-header">
           <button className="new-chat-button" onClick={onNewChat}>
             <FiPlus /> New Chat
@@ -68,6 +114,7 @@ function Sidebar({ sessions, currentSessionId, onSessionSelect, onNewChat, onSes
             )}
           </div>
         </div>
+        {isOpen && <div className="sidebar-resizer" onMouseDown={startResize} />}
       </div>
     </>
   );

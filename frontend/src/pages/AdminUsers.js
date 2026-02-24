@@ -71,7 +71,7 @@ export default function AdminUsers() {
   useEffect(() => {
     loadUsers(page === 0, page);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, filter, query, plan, minTokens, maxTokens]);
+  }, [page, filter, query, plan, minTokens, maxTokens, sortBy, sortDir]);
 
   const canShowMore = users.length < total;
 
@@ -184,7 +184,8 @@ export default function AdminUsers() {
                   </button>
                 </th>
                 <th>Sessions</th>
-                <th>Sub. date</th>
+                <th>Sub. start</th>
+                <th>Sub. end</th>
                 <th>Last login</th>
                 <th></th>
               </tr>
@@ -208,6 +209,7 @@ export default function AdminUsers() {
                   </td>
                   <td>{u.session_count}</td>
                   <td>{u.subscription_started_at ? new Date(u.subscription_started_at).toLocaleDateString() : '-'}</td>
+                  <td>{u.subscription_ends_at ? new Date(u.subscription_ends_at).toLocaleDateString() : '-'}</td>
                   <td>{u.last_login_at ? new Date(u.last_login_at).toLocaleString() : '-'}</td>
                   <td>
                     <Link to={`/admin/users/${u.id}`} className="admin-link">View</Link>

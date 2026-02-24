@@ -97,8 +97,8 @@ export const getAttachmentBlobUrl = async (attachmentId) => {
   return URL.createObjectURL(response.data);
 };
 
-export const subscribeUser = async () => {
-  const response = await api.post('/api/auth/subscribe');
+export const subscribeUser = async (planId) => {
+  const response = await api.post('/api/auth/subscribe', { plan_id: planId });
   return response.data;
 };
 

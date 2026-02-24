@@ -138,6 +138,7 @@ export default function AdminUserDetail() {
             <dt>Guest</dt><dd>{u.is_guest ? 'Yes' : 'No'}</dd>
             <dt>Subscription plan</dt><dd>{u.subscription_plan || 'free'}</dd>
             <dt>Subscription started</dt><dd>{u.subscription_started_at ? new Date(u.subscription_started_at).toLocaleDateString() : '-'}</dd>
+            <dt>Subscription ends</dt><dd>{u.subscription_ends_at ? new Date(u.subscription_ends_at).toLocaleDateString() : '-'}</dd>
             <dt>Tokens used</dt><dd>{detail.tokens_used}</dd>
             <dt>Tokens remaining</dt><dd>{detail.tokens_remaining != null ? detail.tokens_remaining : 'N/A'}</dd>
             <dt>Last login</dt><dd>{u.last_login_at ? new Date(u.last_login_at).toLocaleString() : '-'}</dd>
