@@ -25,6 +25,7 @@ from core.memory import MemoryOrchestrator
 from core.auth import get_current_user_optional
 from core.llm_router import LLMRouter
 from core.attachment_logging import get_attachment_logger
+from core.suspicious_detection import check_request_rate, record_suspicious_request
 from datetime import datetime
 import uuid
 
@@ -34,6 +35,12 @@ logger = get_attachment_logger()
 # Initialize components (in production, use dependency injection)
 memory_orchestrator = MemoryOrchestrator()
 llm_router = LLMRouter()
+
+
+def _is_limited_user(user: User) -> bool:
+  """Return True if user has a token cap (guest or free plan)."""
+  plan = (user.subscription_plan or "").lower() if getattr(user, "subscription_plan", None) else ""
+  return user.is_guest or plan in ("", "free")
 
 # Allowed attachment types (MIME type prefixes and extensions)
 ALLOWED_IMAGE = {"image/jpeg", "image/png", "image/gif", "image/webp"}
@@ -194,11 +201,24 @@ async def chat(
     Send a chat message and get AI response. Requires auth: Bearer token, X-API-Key, or X-Guest-Id.
     """
     try:
-        # Guest token limit
-        if current_user.is_guest and current_user.tokens_used >= GUEST_TOKEN_LIMIT:
+        # Suspicious: request rate (e.g. >30/min)
+        if not check_request_rate(current_user.id, max_per_minute=30):
+            record_suspicious_request(
+                db,
+                current_user.id,
+                "rate_abuse",
+                f"User {current_user.id} exceeded chat request rate (30/min)",
+                {"user_id": current_user.id},
+            )
+            raise HTTPException(
+                status_code=429,
+                detail="Too many requests. Please slow down.",
+            )
+        # Token limit for guests and free-plan signed users
+        if _is_limited_user(current_user) and (current_user.tokens_used or 0) >= GUEST_TOKEN_LIMIT:
             raise HTTPException(
                 status_code=402,
-                detail=f"Guest token limit reached ({GUEST_TOKEN_LIMIT}). Sign in for more.",
+                detail=f"Token limit reached for your current plan ({GUEST_TOKEN_LIMIT}). Upgrade subscription for more.",
             )
         # Get or create session
         if request.session_id:
@@ -273,8 +293,8 @@ async def chat(
         print("Storing assistant message done")
 
 
-        # Increment guest token usage
-        if current_user.is_guest:
+        # Increment token usage for limited users (guest and free-plan signed)
+        if _is_limited_user(current_user):
             current_user.tokens_used = (current_user.tokens_used or 0) + 1
             db.commit()
 
@@ -320,10 +340,19 @@ async def chat_upload(
     """
     if not message.strip() and not files:
         raise HTTPException(status_code=400, detail="Message or at least one file is required.")
-    if current_user.is_guest and (current_user.tokens_used or 0) >= GUEST_TOKEN_LIMIT:
+    if not check_request_rate(current_user.id, max_per_minute=30):
+        record_suspicious_request(
+            db,
+            current_user.id,
+            "rate_abuse",
+            f"User {current_user.id} exceeded chat upload rate (30/min)",
+            {"user_id": current_user.id},
+        )
+        raise HTTPException(status_code=429, detail="Too many requests. Please slow down.")
+    if _is_limited_user(current_user) and (current_user.tokens_used or 0) >= GUEST_TOKEN_LIMIT:
         raise HTTPException(
             status_code=402,
-            detail=f"Guest token limit reached ({GUEST_TOKEN_LIMIT}). Sign in for more.",
+            detail=f"Token limit reached for your current plan ({GUEST_TOKEN_LIMIT}). Upgrade subscription for more.",
         )
 
     logger.info("Chat upload: message_len=%s file_count=%s model_id=%s session_id=%s", len(message or ""), len(files or []), model_id, session_id)
@@ -411,7 +440,7 @@ async def chat_upload(
         db.commit()
         db.refresh(assistant_message)
 
-        if current_user.is_guest:
+        if _is_limited_user(current_user):
             current_user.tokens_used = (current_user.tokens_used or 0) + 1
             db.commit()
 

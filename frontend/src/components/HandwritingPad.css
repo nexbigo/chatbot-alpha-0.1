@@ -1,0 +1,81 @@
+.handwriting-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.handwriting-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px 20px 18px;
+  width: min(520px, 100% - 32px);
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.3);
+}
+
+.handwriting-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.handwriting-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.handwriting-canvas {
+  width: 100%;
+  height: 260px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+  touch-action: none;
+}
+
+.handwriting-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.handwriting-toolbar-right {
+  display: flex;
+  gap: 8px;
+}
+
+.handwriting-toolbar button {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  cursor: pointer;
+}
+
+.handwriting-toolbar button.primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.handwriting-toolbar button:hover {
+  background: #e5e7eb;
+}
+
+.handwriting-toolbar button.primary:hover {
+  background: #1d4ed8;
+}
+
+.handwriting-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+

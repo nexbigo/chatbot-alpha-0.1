@@ -31,9 +31,9 @@ function Sidebar({ sessions, currentSessionId, onSessionSelect, onNewChat, onSes
           <button className="new-chat-button" onClick={onNewChat}>
             <FiPlus /> New Chat
           </button>
-          <button className="close-sidebar-button" onClick={onToggle}>
+          {/* <button className="close-sidebar-button" onClick={onToggle}>
             <FiX />
-          </button>
+          </button> */}
         </div>
         <div className="sidebar-content">
           <div className="sessions-list">

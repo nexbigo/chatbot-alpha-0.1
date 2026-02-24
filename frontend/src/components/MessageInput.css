@@ -172,3 +172,30 @@
 .send-button svg {
   font-size: 18px;
 }
+
+.attach-button.recording {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.message-input-suggestions {
+  max-width: 800px;
+  margin: 8px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.message-input-suggestion {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 9999px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  cursor: pointer;
+}
+
+.message-input-suggestion:hover {
+  background: #e5e7eb;
+}

@@ -80,6 +80,20 @@
   color: #333;
 }
 
+.header-upgrade {
+  padding: 6px 10px;
+  border-radius: 9999px;
+  border: 1px solid #2563eb;
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 0.8rem;
+  margin-right: 4px;
+}
+
+.header-upgrade:hover {
+  background: #eff6ff;
+}
+
 .sidebar-toggle {
   background: none;
   border: none;

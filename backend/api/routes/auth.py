@@ -1,7 +1,7 @@
 """
 Auth API: signin, register, me, API key.
 """
-from fastapi import APIRouter, HTTPException, Depends, status
+from fastapi import APIRouter, HTTPException, Depends, status, Request
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 from sqlalchemy.orm import Session
@@ -48,6 +48,7 @@ class UserInfo(BaseModel):
     name: Optional[str]
     position: Optional[str]
     subscription_plan: Optional[str]
+    subscription_started_at: Optional[str] = None
     is_guest: bool
     tokens_used: Optional[int] = None
     last_login_at: Optional[str] = None
@@ -58,6 +59,10 @@ class ApiKeyResponse(BaseModel):
     message: str
 
 
+class SubscribeResponse(BaseModel):
+    user: UserInfo
+
+
 def _user_to_info(u: User) -> dict:
     return {
         "id": u.id,
@@ -66,7 +71,8 @@ def _user_to_info(u: User) -> dict:
         "position": u.position,
         "subscription_plan": u.subscription_plan,
         "is_guest": u.is_guest,
-        "tokens_used": u.tokens_used if u.is_guest else None,
+        "tokens_used": u.tokens_used if u.is_guest or (u.subscription_plan or "").lower() in ("", "free") else None,
+        "subscription_started_at": u.subscription_started_at.isoformat() if getattr(u, "subscription_started_at", None) else None,
         "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
     }
 
@@ -122,16 +128,21 @@ async def register(
 @router.post("/signin", response_model=TokenResponse)
 async def signin(
     body: SignInRequest,
+    request: Request,
     db: Session = Depends(get_db),
 ):
     """Sign in with email and password. Returns JWT and user info."""
+    from core.suspicious_detection import record_failed_login
+
     user = db.query(User).filter(User.email == body.email, User.is_guest == False).first()
     if not user or not user.password_hash:
+        record_failed_login(db, body.email, request.client.host if request.client else None)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
     if not verify_password(body.password, user.password_hash):
+        record_failed_login(db, body.email, request.client.host if request.client else None)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
@@ -155,7 +166,8 @@ async def me(
         position=user.position,
         subscription_plan=user.subscription_plan,
         is_guest=user.is_guest,
-        tokens_used=user.tokens_used if user.is_guest else None,
+        tokens_used=user.tokens_used if user.is_guest or (user.subscription_plan or "").lower() in ("", "free") else None,
+        subscription_started_at=user.subscription_started_at.isoformat() if getattr(user, "subscription_started_at", None) else None,
         last_login_at=user.last_login_at.isoformat() if user.last_login_at else None,
     )
 
@@ -174,6 +186,26 @@ async def create_api_key(
         api_key=raw_key,
         message="Store this key securely; it will not be shown again.",
     )
+
+
+@router.post("/subscribe", response_model=SubscribeResponse)
+async def subscribe(
+    user: User = Depends(get_current_user_signed_in),
+    db: Session = Depends(get_db),
+):
+    """
+    Upgrade the signed-in user to a subscribed plan.
+    In production, this would be called after successful payment.
+    """
+    if (user.subscription_plan or "").lower() not in ("", "free"):
+        # Already subscribed
+        return SubscribeResponse(user=_user_to_info(user))
+
+    user.subscription_plan = "premium"
+    user.subscription_started_at = datetime.utcnow()
+    db.commit()
+    db.refresh(user)
+    return SubscribeResponse(user=_user_to_info(user))
 
 
 @router.post("/guest")

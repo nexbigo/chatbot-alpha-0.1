@@ -52,10 +52,35 @@ class User(Base):
     guest_id = Column(String(64), nullable=True, unique=True, index=True)  # client-provided UUID for guest
     api_key_hash = Column(String(255), nullable=True)  # hashed API key for programmatic access
     tokens_used = Column(Integer, default=0, nullable=False)  # guest AI token usage count
+    subscription_started_at = Column(DateTime, nullable=True)  # when user upgraded to paid plan
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     sessions = relationship("Session", back_populates="user", cascade="all, delete-orphan")
+
+
+class Admin(Base):
+    """Admin user for manager/backend panel. Separate from app User."""
+    __tablename__ = "admins"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    email = Column(String(255), nullable=False, unique=True, index=True)
+    password_hash = Column(String(255), nullable=False)
+    name = Column(String(255), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class SuspiciousReport(Base):
+    """Suspicious user action reported by detection system."""
+    __tablename__ = "suspicious_reports"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    report_type = Column(String(64), nullable=False)  # e.g. failed_login_spike, rate_abuse, token_abuse
+    description = Column(Text, nullable=True)
+    meta_data = Column(JSON, default={})  # ip, count, window, etc.
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class Session(Base):
@@ -140,6 +165,7 @@ def init_db():
     Base.metadata.create_all(bind=engine)
     _migrate_add_attachment_fields(engine)
     _migrate_users_and_user_id(engine)
+    _migrate_admin_and_suspicious(engine)
 
 
 def _migrate_add_attachment_fields(engine):
@@ -242,6 +268,30 @@ def _migrate_users_and_user_id(engine):
                 existing_r = {row[1] for row in r}
                 if "user_id" not in existing_r:
                     conn.execute(text("ALTER TABLE reactions ADD COLUMN user_id INTEGER REFERENCES users(id)"))
+            conn.commit()
+    except Exception:
+        pass
+
+
+def _migrate_admin_and_suspicious(engine):
+    """Add subscription_started_at to users; ensure admins and suspicious_reports exist."""
+    from sqlalchemy import text
+    try:
+        with engine.connect() as conn:
+            if "postgresql" in str(engine.url):
+                r = conn.execute(text(
+                    "SELECT column_name FROM information_schema.columns "
+                    "WHERE table_name='users' AND column_name='subscription_started_at'"
+                ))
+                if r.fetchone() is None:
+                    conn.execute(text(
+                        "ALTER TABLE users ADD COLUMN subscription_started_at TIMESTAMP"
+                    ))
+            elif "sqlite" in str(engine.url):
+                r = conn.execute(text("PRAGMA table_info(users)"))
+                existing = {row[1] for row in r}
+                if "subscription_started_at" not in existing:
+                    conn.execute(text("ALTER TABLE users ADD COLUMN subscription_started_at DATETIME"))
             conn.commit()
     except Exception:
         pass

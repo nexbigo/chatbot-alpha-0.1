@@ -1,0 +1,154 @@
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f6f8;
+}
+
+.admin-sidebar {
+  width: 240px;
+  background: #1a1d29;
+  color: #e4e6eb;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+}
+
+.admin-sidebar-header {
+  padding: 0 20px 20px;
+  border-bottom: 1px solid #2d3142;
+}
+
+.admin-sidebar-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.admin-sidebar-email {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-nav {
+  flex: 1;
+  padding: 16px 0;
+}
+
+.admin-nav-link {
+  display: block;
+  padding: 10px 20px;
+  color: #d1d5db;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background 0.15s, color 0.15s;
+}
+
+.admin-nav-link:hover {
+  background: #2d3142;
+  color: #fff;
+}
+
+.admin-nav-link.active {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.admin-sidebar-footer {
+  padding: 16px 20px 0;
+  border-top: 1px solid #2d3142;
+}
+
+.admin-sidebar-footer .admin-nav-link {
+  margin-bottom: 8px;
+}
+
+.admin-logout {
+  display: block;
+  width: 100%;
+  padding: 10px 20px;
+  background: transparent;
+  border: 1px solid #4b5563;
+  color: #d1d5db;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border-radius: 6px;
+  text-align: left;
+  transition: background 0.15s, color 0.15s;
+}
+
+.admin-logout:hover {
+  background: #374151;
+  color: #fff;
+}
+
+.admin-main {
+  flex: 1;
+  padding: 24px;
+  overflow: auto;
+}
+
+.admin-page-title {
+  margin: 0 0 24px 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.admin-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.admin-table th {
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-table tr:hover td {
+  background: #f9fafb;
+}
+
+.admin-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.admin-badge.guest {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.admin-badge.subscribed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.admin-badge.free {
+  background: #e5e7eb;
+  color: #4b5563;
+}

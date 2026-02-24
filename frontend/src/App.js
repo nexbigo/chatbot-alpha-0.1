@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Switch, Route, Redirect, Link } from 'react-router-dom';
 import './App.css';
 import ChatInterface from './components/ChatInterface';
 import Sidebar from './components/Sidebar';
@@ -6,8 +7,15 @@ import ModelSelector from './components/ModelSelector';
 import AuthModal from './components/AuthModal';
 import { getSessions, signIn, registerUser, getMe } from './services/api';
 import { getAccessToken, setAccessToken, setUser, getUser, clearAuth } from './utils/auth';
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminUsers from './pages/AdminUsers';
+import AdminUserDetail from './pages/AdminUserDetail';
+import AdminReports from './pages/AdminReports';
+import SubscriptionPage from './pages/SubscriptionPage';
+import AdminRoute from './components/admin/AdminRoute';
 
-function App() {
+function ChatApp() {
   const [sessions, setSessions] = useState([]);
   const [currentSessionId, setCurrentSessionId] = useState(null);
   const [selectedModel, setSelectedModel] = useState('qwen3-software');
@@ -103,6 +111,12 @@ function App() {
             {user && !user.is_guest ? (
               <>
                 <span className="header-user-email" title={user.email}>{user.email}</span>
+                {(user.subscription_plan || '').toLowerCase() === '' ||
+                (user.subscription_plan || '').toLowerCase() === 'free' ? (
+                  <Link to="/subscribe" className="header-upgrade">
+                    Upgrade
+                  </Link>
+                ) : null}
                 <button type="button" className="header-signout" onClick={handleSignOut}>
                   Sign out
                 </button>
@@ -133,6 +147,29 @@ function App() {
         />
       </div>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <Switch>
+      <Route exact path="/" component={ChatApp} />
+      <Route path="/subscribe" component={SubscriptionPage} />
+      <Route path="/admin/login" component={AdminLogin} />
+      <AdminRoute path="/admin/dashboard">
+        <AdminDashboard />
+      </AdminRoute>
+      <AdminRoute exact path="/admin/users">
+        <AdminUsers />
+      </AdminRoute>
+      <AdminRoute path="/admin/users/:userId">
+        <AdminUserDetail />
+      </AdminRoute>
+      <AdminRoute path="/admin/reports">
+        <AdminReports />
+      </AdminRoute>
+      <Redirect from="/admin" exact to="/admin/login" />
+    </Switch>
   );
 }
 

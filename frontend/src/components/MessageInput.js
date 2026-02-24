@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './MessageInput.css';
-import { FiSend, FiPaperclip, FiX } from 'react-icons/fi';
+import { FiSend, FiPaperclip, FiX, FiMic, FiEdit3 } from 'react-icons/fi';
+import HandwritingPad from './HandwritingPad';
 
 const ACCEPT = [
   'image/jpeg',
@@ -23,14 +24,21 @@ const ACCEPT = [
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB
 const MAX_FILES = 5;
+const SUGGESTIONS_KEY = 'chatbot_recent_prompts';
 
 function MessageInput({ onSend, disabled }) {
   const [message, setMessage] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [dragActive, setDragActive] = useState(false);
   const [attachError, setAttachError] = useState(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [handwritingOpen, setHandwritingOpen] = useState(false);
+  const [suggestions, setSuggestions] = useState([]);
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const promptHistoryRef = useRef([]);
 
   useEffect(() => {
     if (textareaRef.current) {
@@ -38,6 +46,36 @@ function MessageInput({ onSend, disabled }) {
       textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
     }
   }, [message]);
+
+  useEffect(() => {
+    // Voice input support (Web Speech API)
+    try {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        const rec = new SpeechRecognition();
+        rec.lang = navigator.language || 'en-US';
+        rec.interimResults = true;
+        rec.continuous = false;
+        recognitionRef.current = rec;
+        setSpeechSupported(true);
+      }
+    } catch {
+      setSpeechSupported(false);
+    }
+
+    // Load prompt history for suggestions
+    try {
+      const raw = localStorage.getItem(SUGGESTIONS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          promptHistoryRef.current = parsed;
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const validateFile = (file) => {
     if (file.size > MAX_FILE_SIZE) {
@@ -47,6 +85,37 @@ function MessageInput({ onSend, disabled }) {
       return `"${file.name}" type is not allowed`;
     }
     return null;
+  };
+
+  const savePromptToHistory = (text) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const existing = promptHistoryRef.current.filter((p) => p !== trimmed);
+    const updated = [trimmed, ...existing].slice(0, 50);
+    promptHistoryRef.current = updated;
+    try {
+      localStorage.setItem(SUGGESTIONS_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+  };
+
+  const updateSuggestions = (value) => {
+    const q = value.trim().toLowerCase();
+    if (!q) {
+      setSuggestions([]);
+      return;
+    }
+    const matches = promptHistoryRef.current.filter(
+      (p) => p.toLowerCase().startsWith(q) && p.toLowerCase() !== q,
+    );
+    setSuggestions(matches.slice(0, 5));
+  };
+
+  const handleMessageChange = (e) => {
+    const value = e.target.value;
+    setMessage(value);
+    updateSuggestions(value);
   };
 
   const addFiles = (fileList) => {
@@ -74,11 +143,14 @@ function MessageInput({ onSend, disabled }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const hasContent = message.trim() || attachments.length > 0;
+    const text = message.trim();
+    const hasContent = text || attachments.length > 0;
     if (hasContent && !disabled) {
-      onSend(message.trim(), attachments.map((a) => a.file));
+      onSend(text, attachments.map((a) => a.file));
+      if (text) savePromptToHistory(text);
       setMessage('');
       setAttachments([]);
+      setSuggestions([]);
       if (textareaRef.current) textareaRef.current.style.height = 'auto';
     }
   };
@@ -109,6 +181,59 @@ function MessageInput({ onSend, disabled }) {
     const files = e.target.files;
     addFiles(files ? Array.from(files) : []);
     e.target.value = '';
+  };
+
+  const handleVoiceToggle = () => {
+    if (!speechSupported || !recognitionRef.current) return;
+    const rec = recognitionRef.current;
+    if (isRecording) {
+      rec.stop();
+      return;
+    }
+    try {
+      rec.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i += 1) {
+          transcript += event.results[i][0].transcript;
+        }
+        if (!transcript) return;
+        console.log("transcript", transcript);
+        setMessage((prev) => {
+          // const next = (prev ? `${prev} ${transcript}` : transcript).trim();
+          const next = transcript.trim();
+          updateSuggestions(next);
+          return next;
+        });
+      };
+      rec.onend = () => {
+        setIsRecording(false);
+      };
+      rec.onerror = () => {
+        setIsRecording(false);
+      };
+      rec.start();
+      setIsRecording(true);
+    } catch {
+      setIsRecording(false);
+    }
+  };
+
+  const applySuggestion = (text) => {
+    setMessage(text);
+    updateSuggestions(text);
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  };
+
+  const handleHandwritingSave = (blob) => {
+    if (!blob) {
+      setHandwritingOpen(false);
+      return;
+    }
+    const file = new File([blob], `handwriting-${Date.now()}.png`, { type: 'image/png' });
+    addFiles([file]);
+    setHandwritingOpen(false);
   };
 
   const canSend = (message.trim() || attachments.length > 0) && !disabled;
@@ -173,11 +298,35 @@ function MessageInput({ onSend, disabled }) {
         >
           <FiPaperclip />
         </button>
+        <button
+          type="button"
+          className={`attach-button ${isRecording ? 'recording' : ''}`}
+          onClick={handleVoiceToggle}
+          disabled={disabled || !speechSupported}
+          title={
+            speechSupported
+              ? isRecording
+                ? 'Stop recording'
+                : 'Record voice as prompt'
+              : 'Voice input not supported in this browser'
+          }
+        >
+          <FiMic />
+        </button>
+        <button
+          type="button"
+          className="attach-button"
+          onClick={() => setHandwritingOpen(true)}
+          disabled={disabled}
+          title="Handwrite your prompt"
+        >
+          <FiEdit3 />
+        </button>
         <textarea
           ref={textareaRef}
           className="message-input"
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          onChange={handleMessageChange}
           onKeyDown={handleKeyDown}
           placeholder={
             attachments.length >= MAX_FILES
@@ -195,6 +344,30 @@ function MessageInput({ onSend, disabled }) {
           <FiSend />
         </button>
       </form>
+      {suggestions.length > 0 && (
+        <div className="message-input-suggestions">
+          {suggestions.map((s) => (
+            <button
+              key={s}
+              type="button"
+              className="message-input-suggestion"
+              onClick={() => applySuggestion(s)}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+      {handwritingOpen && (
+        <div className="handwriting-overlay">
+          <div className="handwriting-modal">
+            <HandwritingPad
+              onCancel={() => setHandwritingOpen(false)}
+              onSave={handleHandwritingSave}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
