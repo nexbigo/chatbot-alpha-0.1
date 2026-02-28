@@ -12,6 +12,7 @@ from core.qwen3_base import Qwen3BaseModel
 import re
 
 from validators.math_json_sanitizer import parse_math_json_safe
+from validators.math_unit_detecting import get_expressions
 
 
 class Qwen3MathModel(Qwen3BaseModel):
@@ -41,10 +42,11 @@ class Qwen3MathModel(Qwen3BaseModel):
             # problem = await self.remove_dollar_signs(maths_problem)
             step_arr = []
             # final_result = []
-            final_math = await self.extract_math(parsed_result["final"])
+            final_math = await self.get_expression(parsed_result["final"])
             final_result = await self.remove_dollar_signs(final_math)
             for value in parsed_result["steps"]:
-                item = await self.extract_math(value["formula"])
+                # item = await self.extract_math(value["formula"])
+                item = await self.get_expression(value["formula"])
                 formatted_step = await self.remove_dollar_signs(item)
                 step_arr.append(formatted_step)
             print("step_arr", step_arr)
@@ -126,3 +128,13 @@ class Qwen3MathModel(Qwen3BaseModel):
         cleaned_text = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL)
         cleaned_text = cleaned_text.replace('<|im_end|>', '')
         return cleaned_text
+    
+    async def get_expression(self, text: str):
+        detected_expressions = get_expressions(text)
+        expressions = []
+        for value in detected_expressions:
+            item = value["expr"] + value["unit"]
+            expressions.append(item)
+        # expressions are string array now
+        result = ','.join(expressions)
+        return result
