@@ -19,7 +19,7 @@ class Qwen3MathModel(Qwen3BaseModel):
     def __init__(self, model_path: Optional[str] = None):
         super().__init__(model_path)
         self.model_path = 'Qwen3-4B-MATH-MARL-structure'
-        self.api_url = os.getenv("QWEN3_MATH_API_URL", "http://localhost:1235/v1/math/generate")
+        self.api_url = os.getenv("QWEN3_MATH_API_URL", "http://localhost:1234/v1/chat/completions")
 
     async def solve(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None):
         try:
@@ -94,6 +94,7 @@ class Qwen3MathModel(Qwen3BaseModel):
                 attachments=attachments
             )
             result = await self.remove_think_tags(result)
+            result = await self.remove_text_wrapper(result)
             return result
         except Exception as e:
             print("Error:", str(e))
@@ -130,11 +131,44 @@ class Qwen3MathModel(Qwen3BaseModel):
         return cleaned_text
     
     async def get_expression(self, text: str):
+        print(text, "detecting math")
         detected_expressions = get_expressions(text)
         expressions = []
         for value in detected_expressions:
-            item = value["expr"] + value["unit"]
-            expressions.append(item)
+            if(value["unit"]):
+                item = str(value["expr"]) + str(value["unit"])
+            else:
+                item = value["expr"]
+            if(item):
+                expressions.append(item)
         # expressions are string array now
         result = ','.join(expressions)
+        print(result, "detected math")
+        return result
+    
+    async def remove_text_wrapper(self, s):
+        result = ''
+        i = 0
+
+        while i < len(s):
+            if s[i:i+6] == '\\text{':
+                i += 6  # skip "\\text{"
+                brace_count = 1
+                content = ''
+
+                while i < len(s) and brace_count > 0:
+                    if s[i] == '{':
+                        brace_count += 1
+                    elif s[i] == '}':
+                        brace_count -= 1
+
+                    if brace_count > 0:
+                        content += s[i]
+                    i += 1
+
+                result += content
+            else:
+                result += s[i]
+                i += 1
+
         return result
