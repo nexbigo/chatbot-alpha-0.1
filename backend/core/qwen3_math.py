@@ -12,6 +12,7 @@ from core.qwen3_base import Qwen3BaseModel
 import re
 
 from validators.math_json_sanitizer import parse_math_json_safe
+from validators.math_unit_detecting import get_expressions
 
 
 class Qwen3MathModel(Qwen3BaseModel):
@@ -41,10 +42,14 @@ class Qwen3MathModel(Qwen3BaseModel):
             # problem = await self.remove_dollar_signs(maths_problem)
             step_arr = []
             # final_result = []
-            final_math = await self.extract_math(parsed_result["final"])
+            final_math = await self.get_expression(parsed_result["final"], "final")
             final_result = await self.remove_dollar_signs(final_math)
             for value in parsed_result["steps"]:
-                item = await self.extract_math(value["formula"])
+                # item = await self.extract_math(value["formula"])
+                if(value["formula"]):
+                    item = await self.get_expression(value["formula"], "step")
+                else:
+                    item = await self.get_expression(value["text"], "step")
                 formatted_step = await self.remove_dollar_signs(item)
                 step_arr.append(formatted_step)
             print("step_arr", step_arr)
@@ -92,6 +97,7 @@ class Qwen3MathModel(Qwen3BaseModel):
                 attachments=attachments
             )
             result = await self.remove_think_tags(result)
+            result = await self.remove_text_wrapper(result)
             return result
         except Exception as e:
             print("Error:", str(e))
@@ -126,3 +132,46 @@ class Qwen3MathModel(Qwen3BaseModel):
         cleaned_text = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL)
         cleaned_text = cleaned_text.replace('<|im_end|>', '')
         return cleaned_text
+    
+    async def get_expression(self, text: str, type: str):
+        print(text, "detecting math")
+        detected_expressions = get_expressions(text, type)
+        expressions = []
+        for value in detected_expressions:
+            if(value["unit"]):
+                item = str(value["expr"]) + str(value["unit"])
+            else:
+                item = value["expr"]
+            if(item):
+                expressions.append(item)
+        # expressions are string array now
+        result = ','.join(expressions)
+        print(result, "detected math")
+        return result
+    
+    async def remove_text_wrapper(self, s):
+        result = ''
+        i = 0
+
+        while i < len(s):
+            if s[i:i+6] == '\\text{':
+                i += 6  # skip "\\text{"
+                brace_count = 1
+                content = ''
+
+                while i < len(s) and brace_count > 0:
+                    if s[i] == '{':
+                        brace_count += 1
+                    elif s[i] == '}':
+                        brace_count -= 1
+
+                    if brace_count > 0:
+                        content += s[i]
+                    i += 1
+
+                result += content
+            else:
+                result += s[i]
+                i += 1
+
+        return result
