@@ -19,7 +19,7 @@ class Qwen3MathModel(Qwen3BaseModel):
     def __init__(self, model_path: Optional[str] = None):
         super().__init__(model_path)
         self.model_path = 'Qwen3-4B-MATH-MARL-structure'
-        self.api_url = os.getenv("QWEN3_MATH_API_URL", "http://localhost:1234/v1/chat/completions")
+        self.api_url = os.getenv("QWEN3_MATH_API_URL", "http://localhost:1235/v1/math/generate")
 
     async def solve(self, messages: List[Dict[str, str]], user_query: str, attachments: Optional[List[Dict[str, Any]]] = None):
         try:
@@ -46,7 +46,10 @@ class Qwen3MathModel(Qwen3BaseModel):
             final_result = await self.remove_dollar_signs(final_math)
             for value in parsed_result["steps"]:
                 # item = await self.extract_math(value["formula"])
-                item = await self.get_expression(value["formula"], "step")
+                if(value["formula"]):
+                    item = await self.get_expression(value["formula"], "step")
+                else:
+                    item = await self.get_expression(value["text"], "step")
                 formatted_step = await self.remove_dollar_signs(item)
                 step_arr.append(formatted_step)
             print("step_arr", step_arr)
