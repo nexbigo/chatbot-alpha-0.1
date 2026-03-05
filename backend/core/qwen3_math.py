@@ -42,11 +42,11 @@ class Qwen3MathModel(Qwen3BaseModel):
             # problem = await self.remove_dollar_signs(maths_problem)
             step_arr = []
             # final_result = []
-            final_math = await self.get_expression(parsed_result["final"])
+            final_math = await self.get_expression(parsed_result["final"], "final")
             final_result = await self.remove_dollar_signs(final_math)
             for value in parsed_result["steps"]:
                 # item = await self.extract_math(value["formula"])
-                item = await self.get_expression(value["formula"])
+                item = await self.get_expression(value["formula"], "step")
                 formatted_step = await self.remove_dollar_signs(item)
                 step_arr.append(formatted_step)
             print("step_arr", step_arr)
@@ -130,9 +130,9 @@ class Qwen3MathModel(Qwen3BaseModel):
         cleaned_text = cleaned_text.replace('<|im_end|>', '')
         return cleaned_text
     
-    async def get_expression(self, text: str):
+    async def get_expression(self, text: str, type: str):
         print(text, "detecting math")
-        detected_expressions = get_expressions(text)
+        detected_expressions = get_expressions(text, type)
         expressions = []
         for value in detected_expressions:
             if(value["unit"]):

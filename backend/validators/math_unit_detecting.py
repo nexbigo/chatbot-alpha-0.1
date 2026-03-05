@@ -36,7 +36,14 @@ MULTI_OP_REGEX = re.compile(r'^(===?|!==?|<=?|>=?|\*\*|&&|\|\||\?\?)$')
 TEXT_BLOCK_REGEX = re.compile(r'^\\text\{')
 
 
-def get_expressions(s: str) -> List[dict]:
+# Regex for number chunks (int, decimal, scientific; optional trailing . or ,)
+NUMBER_CHUNK_REGEX = re.compile(r'^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[.,]?$')
+
+
+def get_expressions(s: str, type_: str = "step") -> List[dict]:
+    """
+    type_: "step" = only expressions with operator/LaTeX; "final" = also extract standalone numbers.
+    """
     if not isinstance(s, str):
         result: List[dict] = []
         print(result)
@@ -49,6 +56,12 @@ def get_expressions(s: str) -> List[dict]:
         result = []
         print(result)
         return result
+
+    def is_number_chunk(chunk: str) -> bool:
+        if not chunk or not isinstance(chunk, str):
+            return False
+        stripped = chunk.rstrip('.,')
+        return bool(NUMBER_CHUNK_REGEX.match(stripped))
 
     def is_math_operator(chunk: str) -> bool:
         if not chunk:
@@ -224,6 +237,10 @@ def get_expressions(s: str) -> List[dict]:
                     result.append({"expr": ' '.join(current), "unit": unit})
                     i = next_idx - 1
                 current = []
+            elif type_ == "final" and is_number_chunk(chunk):
+                unit, next_idx = collect_unit(i + 1)  # unit comes after the number
+                result.append({"expr": chunk, "unit": unit})
+                i = next_idx - 1  # skip number and unit chunks
 
         i += 1
 
