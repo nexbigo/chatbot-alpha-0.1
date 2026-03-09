@@ -150,28 +150,27 @@ class Qwen3MathModel(Qwen3BaseModel):
         return result
     
     async def remove_text_wrapper(self, s):
-        result = ''
+        result = []
         i = 0
+        n = len(s)
 
-        while i < len(s):
-            if s[i:i+6] == '\\text{':
-                i += 6  # skip "\\text{"
+        while i < n:
+            if s.startswith('\\\\text{', i):  # match \\text{
+                i += 7  # skip "\\text{"
                 brace_count = 1
-                content = ''
+                start = i
 
-                while i < len(s) and brace_count > 0:
+                while i < n and brace_count > 0:
                     if s[i] == '{':
                         brace_count += 1
                     elif s[i] == '}':
                         brace_count -= 1
-
-                    if brace_count > 0:
-                        content += s[i]
                     i += 1
 
-                result += content
+                # append inner content (exclude closing brace)
+                result.append(s[start:i-1])
             else:
-                result += s[i]
+                result.append(s[i])
                 i += 1
 
-        return result
+        return ''.join(result)
