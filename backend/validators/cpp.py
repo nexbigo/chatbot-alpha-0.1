@@ -49,10 +49,11 @@ def validate_cpp(code: str) -> Dict[str, Any]:
           "error": str or None
         }
     """
+    from validators.comment_check import remove_comments
 
     # Prevent huge AI payloads
     if len(code) > 300_000:
-        return {"valid": False, "error": "C++ code too large (max 300KB)"}
+        return {"valid": False, "error": "C++ code too large (max 300KB)", "code": code, "language": "cpp"}
 
     try:
         # Load offline parser
@@ -71,16 +72,21 @@ def validate_cpp(code: str) -> Dict[str, Any]:
 
                 return {
                     "valid": False,
-                    "error": f"Syntax error near line {line+1}, column {col+1}"
+                    "error": f"Syntax error near line {line+1}, column {col+1}",
+                    "code": code, 
+                    "language": "cpp"
                 }
 
             return {
                 "valid": False,
-                "error": "Unknown syntax error detected"
+                "error": "Unknown syntax error detected",
+                "code": code, 
+                "language": "cpp"
             }
 
         # Success
-        return {"valid": True, "error": None}
+        cleaned_code = remove_comments(code, "python")
+        return {"valid": True, "error": None, "code": cleaned_code, "language": "cpp"}
 
     except Exception as e:
-        return {"valid": False, "error": str(e)}
+        return {"valid": False, "error": str(e), "code": code, "language": "c"}

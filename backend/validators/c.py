@@ -18,16 +18,19 @@ def validate_c(code: str) -> Dict[str, Any]:
     """
     Validate C code using Tree-sitter parser only.
     """
+    from validators.comment_check import remove_comments
 
     if len(code) > 200_000:
-        return {"valid": False, "error": "C code too large (max 200KB)"}
+        return {"valid": False, "error": "C code too large (max 200KB)", "code": code, "language": "c"}
 
     try:
         from tree_sitter_languages import get_parser
     except Exception:
         return {
             "valid": False,
-            "error": "tree_sitter_languages not installed"
+            "error": "tree_sitter_languages not installed",
+            "code": code, 
+            "language": "c"
         }
 
     try:
@@ -35,7 +38,9 @@ def validate_c(code: str) -> Dict[str, Any]:
     except Exception as e:
         return {
             "valid": False,
-            "error": f"C parser not available: {repr(e)}"
+            "error": f"C parser not available: {repr(e)}",
+            "code": code, 
+            "language": "c"
         }
 
     # Parse code
@@ -57,7 +62,9 @@ def validate_c(code: str) -> Dict[str, Any]:
         first = error_nodes[0]
         return {
             "valid": False,
-            "error": f"Syntax error near line {first.start_point[0] + 1}"
+            "error": f"Syntax error near line {first.start_point[0] + 1}",
+            "code": code, 
+            "language": "c"
         }
-
-    return {"valid": True, "error": None}
+    cleaned_code = remove_comments(code, "c")
+    return {"valid": True, "error": None, "code": cleaned_code, "language": "c"}
