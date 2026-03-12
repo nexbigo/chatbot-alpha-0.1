@@ -870,3 +870,23 @@
 2026-02-24 21:54:31 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2628
 2026-02-24 21:54:32 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=78
 2026-02-24 21:54:32 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_1zvqysld.png
+2026-02-25 01:36:03 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=None
+2026-02-25 01:36:03 | INFO | chat.attachments | Saved attachment: filename=handwriting-1771950962693.png content_type=image/png size=18315 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_010n1ilm.png
+2026-02-25 01:36:03 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2630
+2026-02-25 01:36:04 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=72
+2026-02-25 01:36:04 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_010n1ilm.png
+2026-02-25 01:37:12 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=c7d2a703-ba40-4d07-8452-a94b545744f0
+2026-02-25 01:37:12 | INFO | chat.attachments | Saved attachment: filename=handwriting-1771951031732.png content_type=image/png size=9438 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_7v9cca2i.png
+2026-02-25 01:37:12 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2632
+2026-02-25 01:37:13 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=64
+2026-02-25 01:37:13 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_7v9cca2i.png
+2026-02-25 01:37:52 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=c7d2a703-ba40-4d07-8452-a94b545744f0
+2026-02-25 01:37:52 | INFO | chat.attachments | Saved attachment: filename=handwriting-1771951072043.png content_type=image/png size=15913 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_5086numb.png
+2026-02-25 01:37:52 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2634
+2026-02-25 01:37:53 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=66
+2026-02-25 01:37:53 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_5086numb.png
+2026-02-25 01:43:15 | INFO | chat.attachments | Chat upload: message_len=0 file_count=1 model_id=qwen3-analysis session_id=c7d2a703-ba40-4d07-8452-a94b545744f0
+2026-02-25 01:43:15 | INFO | chat.attachments | Saved attachment: filename=handwriting-1771951394283.png content_type=image/png size=23165 path=C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_rbxu8bum.png
+2026-02-25 01:43:15 | INFO | chat.attachments | Persisted 1 attachment(s) for message_id=2638
+2026-02-25 01:43:16 | INFO | chat.attachments | Chat upload response: model=qwen3-analysis response_len=70
+2026-02-25 01:43:16 | DEBUG | chat.attachments | Cleaned up temp file: C:\Users\SUNLEE~1\AppData\Local\Temp\chat_attach_rbxu8bum.png
