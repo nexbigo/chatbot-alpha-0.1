@@ -19,6 +19,7 @@ def validate_typescript(code: str) -> Dict[str, Any]:
     Returns:
         {"valid": bool, "error": str or None}
     """
+    from validators.comment_check import remove_comments
     try:
         with tempfile.NamedTemporaryFile(suffix=".ts", delete=False, mode='w') as f:
             f.write(code)
@@ -33,7 +34,8 @@ def validate_typescript(code: str) -> Dict[str, Any]:
             )
 
             if result.returncode == 0:
-                return {"valid": True, "error": None}
+                cleaned_code = remove_comments(code, "typescript")
+                return {"valid": True, "error": None, "code": cleaned_code, "language": "typescript"}
             else:
                 error_output = result.stdout + result.stderr
                 # Try to find first error line containing 'error'
@@ -49,8 +51,8 @@ def validate_typescript(code: str) -> Dict[str, Any]:
                             error_msg = first_error
                     else:
                         error_msg = first_error
-                    return {"valid": False, "error": error_msg}
-                return {"valid": False, "error": error_output}
+                    return {"valid": False, "error": error_msg, "code": code, "language": "typescript"}
+                return {"valid": False, "error": error_output, "code": code, "language": "typescript"}
 
         finally:
             if os.path.exists(filename):
@@ -85,17 +87,17 @@ def validate_typescript(code: str) -> Dict[str, Any]:
                     text=True
                 )
                 if node_result.returncode == 0:
-                    return {"valid": True, "error": None}
+                    return {"valid": True, "error": None, "code": code, "language": "typescript"}
                 else:
-                    return {"valid": False, "error": node_result.stderr}
+                    return {"valid": False, "error": node_result.stderr, "code": code, "language": "typescript"}
             finally:
                 if os.path.exists(jsfile):
                     os.remove(jsfile)
         except FileNotFoundError:
-            return {"valid": False, "error": "TypeScript compiler not found (tsc) and Node.js not found (node)"}
+            return {"valid": False, "error": "TypeScript compiler not found (tsc) and Node.js not found (node)", "code": code, "language": "typescript"}
         except subprocess.TimeoutExpired:
-            return {"valid": False, "error": "Fallback validation timeout (>3s)"}
+            return {"valid": False, "error": "Fallback validation timeout (>3s)", "code": code, "language": "typescript"}
     except subprocess.TimeoutExpired:
-        return {"valid": False, "error": "Validation timeout (>5s)"}
+        return {"valid": False, "error": "Validation timeout (>5s)", "code": code, "language": "typescript"}
     except Exception as e:
-        return {"valid": False, "error": str(e)}
+        return {"valid": False, "error": str(e), "code": code, "language": "typescript"}

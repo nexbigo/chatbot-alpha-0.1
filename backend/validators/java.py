@@ -22,14 +22,16 @@ def validate_java(code: str) -> Dict[str, Any]:
         "error": str or None
       }
     """
-
+    from validators.comment_check import remove_comments
     # ---------------------------------------------
     # 1. Prevent huge AI-generated payloads
     # ---------------------------------------------
     if len(code) > 300_000:
         return {
             "valid": False,
-            "error": "Java code too large (max 300KB)"
+            "error": "Java code too large (max 300KB)",
+            "code" : code,
+            "language": "java"
         }
 
     # ---------------------------------------------
@@ -43,7 +45,9 @@ def validate_java(code: str) -> Dict[str, Any]:
             "error": (
                 "javac not found.\n"
                 "You must install a JDK (not JRE)."
-            )
+            ),
+            "code" : code,
+            "language": "java"
         }
 
     try:
@@ -87,9 +91,13 @@ def validate_java(code: str) -> Dict[str, Any]:
             # 7. If compilation succeeded → VALID
             # ---------------------------------------------
             if result.returncode == 0:
+                # Remove comments if valid
+                cleaned_code = remove_comments(code, "java")
                 return {
                     "valid": True,
-                    "error": None
+                    "error": None,
+                    "code" : cleaned_code,
+                    "language": "java"
                 }
 
             # ---------------------------------------------
@@ -102,7 +110,9 @@ def validate_java(code: str) -> Dict[str, Any]:
 
             return {
                 "valid": False,
-                "error": first_line or error_output
+                "error": first_line or error_output,
+                "code" : code,
+                "language": "java"
             }
 
     # ---------------------------------------------
@@ -111,7 +121,9 @@ def validate_java(code: str) -> Dict[str, Any]:
     except subprocess.TimeoutExpired:
         return {
             "valid": False,
-            "error": "Validation timeout (>5s)"
+            "error": "Validation timeout (>5s)",
+            "code" : code,
+            "language": "java"
         }
 
     # ---------------------------------------------
@@ -120,5 +132,7 @@ def validate_java(code: str) -> Dict[str, Any]:
     except Exception as e:
         return {
             "valid": False,
-            "error": str(e)
+            "error": str(e),
+            "code" : code,
+            "language": "java"
         }

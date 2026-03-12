@@ -33,7 +33,7 @@ OPERATOR_TOKENS = frozenset({
     '!', '&&', '||', '??'
 })
 MULTI_OP_REGEX = re.compile(r'^(===?|!==?|<=?|>=?|\*\*|&&|\|\||\?\?)$')
-TEXT_BLOCK_REGEX = re.compile(r'^\\text\{')
+TEXT_BLOCK_REGEX = re.compile(r'^\\\\text\{')
 
 
 # Regex for number chunks (int, decimal, scientific; optional trailing . or ,)
@@ -42,7 +42,7 @@ NUMBER_CHUNK_REGEX = re.compile(r'^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[.,]?$')
 
 def get_expressions(s: str, type_: str = "step") -> List[dict]:
     """
-    type_: "step" = only expressions with operator/LaTeX; "final" = also extract standalone numbers.
+    type_: "step" = only expressions with operator/LaTeX; "final" = also extract standalone numbers. 
     """
     if not isinstance(s, str):
         result: List[dict] = []
@@ -195,7 +195,17 @@ def get_expressions(s: str, type_: str = "step") -> List[dict]:
         next_ends_with_operator = next_chunk is not None and ends_with_operator(next_chunk)
         next_starts_with_backslash = next_chunk is not None and starts_with_backslash(next_chunk)
 
-        last_is_standalone_operator = len(current) > 0 and is_math_operator(current[-1])
+        # Treat the last chunk in the current expression as a "standalone operator" in two cases:
+        #   - it's a normal math operator token, OR
+        #   - it's a LaTeX command (starts with "\") and the *current* chunk is numeric.
+        #
+        # This way:
+        #   "2 \cdot 10"  → "\cdot" acts like an operator so "10" is included.
+        #   "2 \frac{12}{12} a1s" → "\frac{12}{12}" does NOT pull in "a1s" because "a1s" is not numeric.
+        last_is_standalone_operator = len(current) > 0 and (
+            is_math_operator(current[-1])
+            or (starts_with_backslash(current[-1]) and is_number_chunk(chunk))
+        )
         continue_after_operator = len(current) > 0 and last_is_standalone_operator
 
         at_end_with_pending = next_chunk is None and len(current) > 0

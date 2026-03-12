@@ -11,6 +11,7 @@ from .typescript import validate_typescript
 from .java import validate_java
 from .cpp import validate_cpp
 from .c import validate_c
+from .csharp import validate_csharp
 
 def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
     """
@@ -76,9 +77,10 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
             else:
                 error_msg = res.get("error_summary") or "Validation failed"
 
+        print("error message",error_msg)
         return {
             "language": "python",
-            "code": code,
+            "code": res.get("code"),
             "valid": bool(res.get("valid")),
             "error": error_msg
         }
@@ -88,7 +90,7 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
         res = validate_javascript_advanced(code)
         return {
             "language": "javascript",
-            "code": code,
+            "code": res.get("code"),
             "valid": bool(res.get("valid")),
             "error": res.get("error")
         }
@@ -97,7 +99,7 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
         res = validate_typescript(code)
         return {
             "language": "typescript",
-            "code": code,
+            "code": res.get("code"),
             "valid": bool(res.get("valid")),
             "error": res.get("error")
         }
@@ -106,7 +108,7 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
         res = validate_java(code)
         return {
             "language": "java",
-            "code": code,
+            "code": res.get("code"),
             "valid": bool(res.get("valid")),
             "error": res.get("error")
         }
@@ -115,7 +117,7 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
         res = validate_cpp(code)
         return {
             "language": "cpp",
-            "code": code,
+            "code": res.get("code"),
             "valid": bool(res.get("valid")),
             "error": res.get("error")
         }
@@ -124,10 +126,29 @@ def validate_code(payload: Dict[str, Any]) -> Dict[str, Any]:
         res = validate_c(code)
         return {
             "language": "c",
-            "code": code,
+            "code": res.get("code"),
             "valid": bool(res.get("valid")),
             "error": res.get("error")
         }
+    
+    if language in ("c#", "csharp", "cs"):
+        res = validate_csharp(code)
+        return {
+            "language": "c#",
+            "code": res.get("code"),
+            "valid": bool(res.get("valid")),
+            "error": res.get("error")
+        }
+
+    if language in (".net"):
+        res = validate_csharp(code)
+        return {
+            "language": ".net",
+            "code": res.get("code"),
+            "valid": bool(res.get("valid")),
+            "error": res.get("error")
+        }
+
     # Future language validators can be added here, e.g. JavaScript, Java, Go, etc.
 
     return {
