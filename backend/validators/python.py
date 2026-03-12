@@ -8,14 +8,8 @@ import os
 import ast
 from typing import Dict, Any, Set
 
-
-def build_python_source(code_lines):
-    if not isinstance(code_lines, list):
-        raise TypeError("code_lines must be a list of strings")
-
-    return "\n".join(code_lines) + "\n"
-
 def validate_python(code: str) -> Dict[str, Any]:
+    from validators.comment_check import remove_comments
     try:
         with tempfile.NamedTemporaryFile(
             suffix=".py",
@@ -34,10 +28,14 @@ def validate_python(code: str) -> Dict[str, Any]:
                 text=True
             )
             if result.returncode == 0:
+                # Remove comments if valid
+                cleaned_code = remove_comments(code, "python")
                 return {
                     "valid": True,
                     "error": None,
-                    "error_type": None
+                    "error_type": None,
+                    "code": cleaned_code,
+                    "language": "python"
                 }
 
             error_message = result.stderr
@@ -49,7 +47,9 @@ def validate_python(code: str) -> Dict[str, Any]:
             return {
                 "valid": False,
                 "error": error_message,
-                "error_type": error_type
+                "error_type": error_type,
+                "code": code,
+                "language": "python"
             }
 
         finally:
@@ -60,42 +60,16 @@ def validate_python(code: str) -> Dict[str, Any]:
         return {
             "valid": False,
             "error": "Validation timeout (>2s)",
-            "error_type": "TimeoutError"
+            "error_type": "TimeoutError",
+            "code": code,
+            "language": "python"
         }
 
     except Exception as e:
         return {
             "valid": False,
             "error": str(e),
-            "error_type": type(e).__name__
+            "error_type": type(e).__name__,
+            "code": code,
+            "language": "python"
         }
-
-ai_result = {
-    "language": "Python",
-    "code": [
-        "def pretty_print_json(json_string):",
-        "    indent_level = 0",
-        "    result = []",
-        "    buffer = ''",
-        "    for char in json_string:",
-        "        if char == '{' or char == '[':",
-        "            result.append(buffer.strip())",
-        "            buffer = char + '\n' + '    ' * (indent_level + 1)",
-        "            indent_level += 1",
-        "        elif char == '}' or char == ']':",
-        "            buffer += char",
-        "            result.append(buffer.strip())",
-        "            buffer = ''",
-        "            indent_level -= 1",
-        "        else:",
-        "            buffer += char",
-        "    return '\\n'.join(result)",
-        "",
-        "minified_json = '{\"name\":\"John\", \"age\":30, \"city\":\"New York\"}'",
-        "formatted_json = pretty_print_json(minified_json)",
-        "print(formatted_json)"
-    ]
-}
-
-source = build_python_source(ai_result["code"])
-print(validate_python(source))

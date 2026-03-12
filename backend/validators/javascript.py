@@ -8,49 +8,6 @@ import os
 from typing import Dict, Any
 
 
-# def validate_javascript(code: str) -> Dict[str, Any]:
-#     """
-#     Validate JavaScript syntax using `node --check`
-
-#     Args:
-#         code: JavaScript code as string
-
-#     Returns:
-#         Dictionary with validation results:
-#         {
-#             "valid": bool,
-#             "error": str or None
-#         }
-#     """
-#     try:
-#         with tempfile.NamedTemporaryFile(suffix=".js", delete=False, mode='w') as f:
-#             f.write(code)
-#             filename = f.name
-
-#         try:
-#             result = subprocess.run(
-#                 ["node", "--check", filename],
-#                 capture_output=True,
-#                 timeout=2,
-#                 text=True
-#             )
-
-#             if result.returncode == 0:
-#                 return {"valid": True, "error": None}
-#             else:
-#                 return {"valid": False, "error": result.stderr}
-#         finally:
-#             if os.path.exists(filename):
-#                 os.remove(filename)
-
-#     except subprocess.TimeoutExpired:
-#         return {"valid": False, "error": "Validation timeout (>2s)"}
-#     except FileNotFoundError:
-#         return {"valid": False, "error": "Node.js not found (node)"}
-#     except Exception as e:
-#         return {"valid": False, "error": str(e)}
-
-
 def validate_javascript_advanced(code: str) -> Dict[str, Any]:
     """
     Advanced JavaScript validation using TypeScript compiler (tsc).
@@ -70,6 +27,7 @@ def validate_javascript_advanced(code: str) -> Dict[str, Any]:
             "error": str or None
         }
     """
+    from validators.comment_check import remove_comments
     try:
         with tempfile.NamedTemporaryFile(suffix=".js", delete=False, mode='w') as f:
             f.write(code)
@@ -85,7 +43,8 @@ def validate_javascript_advanced(code: str) -> Dict[str, Any]:
             )
 
             if result.returncode == 0:
-                return {"valid": True, "error": None}
+                cleaned_code = remove_comments(code, "javascript")
+                return {"valid": True, "error": None, "code": cleaned_code, "language": "javascript"}
             else:
                 # Extract error message from tsc output
                 error_output = result.stdout + result.stderr
@@ -104,9 +63,9 @@ def validate_javascript_advanced(code: str) -> Dict[str, Any]:
                             error_msg = first_error
                     else:
                         error_msg = first_error
-                    return {"valid": False, "error": error_msg}
+                    return {"valid": False, "error": error_msg, "code": code, "language": "javascript"}
                 else:
-                    return {"valid": False, "error": error_output}
+                    return {"valid": False, "error": error_output, "code": code, "language": "javascript"}
 
         except FileNotFoundError:
             # Fallback to Node.js syntax check if TypeScript not available
@@ -118,15 +77,16 @@ def validate_javascript_advanced(code: str) -> Dict[str, Any]:
             )
 
             if result.returncode == 0:
-                return {"valid": True, "error": None}
+                cleaned_code = remove_comments(code, "javascript")
+                return {"valid": True, "error": None, "code": cleaned_code, "language": "javascript"}
             else:
-                return {"valid": False, "error": result.stderr}
+                return {"valid": False, "error": result.stderr, "code": code, "language": "javascript"}
 
         finally:
             if os.path.exists(filename):
                 os.remove(filename)
 
     except subprocess.TimeoutExpired:
-        return {"valid": False, "error": "Validation timeout (>5s)"}
+        return {"valid": False, "error": "Validation timeout (>5s)", "code": code, "language": "javascript"}
     except Exception as e:
-        return {"valid": False, "error": str(e)}
+        return {"valid": False, "error": str(e), "code": code, "language": "javascript"}

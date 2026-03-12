@@ -54,8 +54,7 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
 
         if validation_result.get("valid"):
             try:
-                cleaned = remove_comments(validation_result.get("code", ""), validation_result.get("language", ""))
-                validation_result["code"] = cleaned
+                pass
             except Exception as e:
                 print("Comment removal failed:", e)
         else:
@@ -86,8 +85,7 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
 
                 if validation_result.get("valid"):
                     try:
-                        cleaned = remove_comments(validation_result.get("code", ""), validation_result.get("language", ""))
-                        validation_result["code"] = cleaned
+                        pass
                     except Exception as e:
                         print("Comment removal failed:", e)
                 else:
@@ -132,48 +130,6 @@ class Qwen3SoftwareModel(Qwen3BaseModel):
             except Exception as e:
                 print("Error:", str(e))
                 return "I apologize, but I encountered an error: " + str(e)
-        
-        # try:
-        #     import asyncio
-            
-        #     # Format messages for Qwen3
-        #     formatted_text = self._format_messages(messages, user_query)
-            
-        #     # Tokenize
-        #     inputs = self.tokenizer(
-        #         formatted_text,
-        #         return_tensors="pt",
-        #         padding=True,
-        #         truncation=True,
-        #         max_length=2048
-        #     ).to(self.device)
-            
-        #     # Generate in executor to avoid blocking
-        #     def _generate():
-        #         with torch.no_grad():
-        #             outputs = self.model.generate(
-        #                 **inputs,
-        #                 max_new_tokens=512,
-        #                 temperature=0.7,
-        #                 top_p=0.9,
-        #                 do_sample=True,
-        #                 pad_token_id=self.tokenizer.eos_token_id if self.tokenizer.eos_token_id else self.tokenizer.pad_token_id
-        #             )
-        #         return outputs
-            
-        #     loop = asyncio.get_event_loop()
-        #     outputs = await loop.run_in_executor(None, _generate)
-            
-        #     # Decode response
-        #     response = self.tokenizer.decode(
-        #         outputs[0][inputs['input_ids'].shape[1]:],
-        #         skip_special_tokens=True
-        #     )
-            
-        #     return response.strip()
-        # except Exception as e:
-        #     print(f"Error generating response: {e}")
-        #     return f"I apologize, but I encountered an error: {str(e)}"
 
     async def review(self, messages: List[Dict[str, str]], user_query: str) -> str:
 
