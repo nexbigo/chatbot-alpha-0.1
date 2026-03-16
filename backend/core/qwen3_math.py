@@ -174,3 +174,10 @@ class Qwen3MathModel(Qwen3BaseModel):
                 i += 1
 
         return ''.join(result)
+    
+    async def remove_backslash_comma(self, text: str):
+        if text is None:
+            return ""
+        else:
+            filtered4 = text.replace("////,", "")
+            return filtered4.replace("//,", "")
