@@ -6,9 +6,9 @@ KNOWN_UNITS = frozenset({
     'm', 'kg', 's', 'A', 'K', 'mol', 'cd', 'Hz', 'N', 'Pa', 'J', 'W', 'C', 'V', 'F', 'Ω', 'S', 'Wb', 'T', 'H', 'lm', 'lx', 'Bq', 'Gy', 'Sv', 'kat',
     'ohm', 'siemens', 'farad', 'tesla', 'henry', 'weber', 'pascal', 'newton', 'joule', 'watt', 'hertz',
     'km', 'cm', 'mm', 'μm', 'µm', 'nm', 'pm', 'fm', 'dam', 'hm', 'Mm', 'Gm',
-    'in', 'ft', 'yd', 'mi', 'Å', 'angstrom', 'au', 'ly', 'pc', 'nmi', 'mile', 'miles', 'foot', 'inch', 'yard',
+    'in', 'ft', 'yd', 'mi', 'Å', 'angstrom', 'au', 'ly', 'pc', 'nmi', 'mile', 'foot', 'inch', 'yard',
     'g', 'mg', 'μg', 'µg', 'ng', 'pg', 'Mg', 'Gg', 't', 'lb', 'oz', 'ton', 'tonne', 'u', 'Da', 'amu', 'dalton',
-    'min', 'h', 'hr', 'hour', 'hours', 'd', 'ms', 'μs', 'µs', 'ns', 'ps', 'fs', 'ks', 'Ms', 'Gs',
+    'min', 'h', 'hr', 'd', 'ms', 'μs', 'µs', 'ns', 'ps', 'fs', 'ks', 'Ms', 'Gs',
     'rad', 'deg', '°', 'grad', 'gon', 'arcmin', 'arcsec', '"', "'", 'sr', 'steradian',
     '°C', '°F', '°K', 'celsius', 'fahrenheit', 'kelvin',
     'L', 'l', 'mL', 'ml', 'μL', 'µL', 'cL', 'dL', 'kL', 'gal', 'qt', 'pt', 'fl', 'floz', 'cup', 'tbsp', 'tsp', 'liter', 'litre', 'gallon', 'quart', 'pint',
@@ -33,7 +33,10 @@ OPERATOR_TOKENS = frozenset({
     '!', '&&', '||', '??'
 })
 MULTI_OP_REGEX = re.compile(r'^(===?|!==?|<=?|>=?|\*\*|&&|\|\||\?\?)$')
-TEXT_BLOCK_REGEX = re.compile(r'^\\\\text\{')
+TEXT_BLOCK_REGEX = re.compile(r'^\\text\{')
+LATEX_BINARY_OPERATOR_REGEX = re.compile(
+    r'^\\(?:cdot|times|div|pm|mp|ast|star|circ|bullet|wedge|vee|cap|cup)$'
+)
 
 
 # Regex for number chunks (int, decimal, scientific; optional trailing . or ,)
@@ -76,6 +79,13 @@ def get_expressions(s: str, type_: str = "step") -> List[dict]:
 
     def starts_with_backslash(chunk: str) -> bool:
         return isinstance(chunk, str) and len(chunk) > 0 and chunk[0] == '\\'
+
+    def is_symbol_chunk(chunk: str) -> bool:
+        # Variable-ish token like V_HCl, d_B, x1, alpha2. Keep this conservative: no braces/spaces.
+        return isinstance(chunk, str) and bool(re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', chunk))
+
+    def is_latex_binary_operator(chunk: str) -> bool:
+        return isinstance(chunk, str) and bool(LATEX_BINARY_OPERATOR_REGEX.match(chunk))
 
     def ends_with_comma(chunk: str) -> bool:
         return isinstance(chunk, str) and len(chunk) > 0 and chunk[-1] == ','
@@ -197,14 +207,15 @@ def get_expressions(s: str, type_: str = "step") -> List[dict]:
 
         # Treat the last chunk in the current expression as a "standalone operator" in two cases:
         #   - it's a normal math operator token, OR
-        #   - it's a LaTeX command (starts with "\") and the *current* chunk is numeric.
+        #   - it's a *binary* LaTeX operator (e.g. "\cdot") and the *current* chunk is a number or symbol.
         #
         # This way:
         #   "2 \cdot 10"  → "\cdot" acts like an operator so "10" is included.
-        #   "2 \frac{12}{12} a1s" → "\frac{12}{12}" does NOT pull in "a1s" because "a1s" is not numeric.
+        #   "M_HCl \cdot V_HCl" → "\cdot" pulls in "V_HCl".
+        #   "2 \frac{12}{12} a1s" → "\frac{...}{...}" is NOT a binary operator, so it won't pull in "a1s".
         last_is_standalone_operator = len(current) > 0 and (
             is_math_operator(current[-1])
-            or (starts_with_backslash(current[-1]) and is_number_chunk(chunk))
+            or (is_latex_binary_operator(current[-1]) and (is_number_chunk(chunk) or is_symbol_chunk(chunk)))
         )
         continue_after_operator = len(current) > 0 and last_is_standalone_operator
 
@@ -255,7 +266,7 @@ def get_expressions(s: str, type_: str = "step") -> List[dict]:
         i += 1
 
     if len(current) > 0 and qualifies_as_expression(current):
-        result.append({"expr": ' '.join(current), "unit": None})
+        result.append({"expr": ' '.join(current), "unit": ""})
 
     print(result)
     return result
